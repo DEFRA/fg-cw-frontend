@@ -258,8 +258,14 @@ export const config = convict({
       default: "http://localhost:3100",
       env: "APP_BASE_URL",
     },
+    useClientSecret: {
+      doc: "Temporary fallback: when true, authenticates to Entra with OIDC_CLIENT_SECRET instead of federated credentials",
+      format: Boolean,
+      default: false,
+      env: "OIDC_USE_CLIENT_SECRET",
+    },
     clientSecret: {
-      doc: "Temporary fallback: when set, authenticates to Entra with this client secret instead of federated credentials",
+      doc: "Temporary fallback client secret, only used when OIDC_USE_CLIENT_SECRET is true",
       format: String,
       default: null,
       nullable: true,
