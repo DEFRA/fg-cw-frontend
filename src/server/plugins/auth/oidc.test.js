@@ -19,14 +19,29 @@ describe("oidc auth provider", () => {
     vi.unstubAllEnvs();
   });
 
-  it("authenticates with a web identity token when no client secret is set", async () => {
+  it("authenticates with a web identity token by default", async () => {
     const provider = await loadAuthProvider({});
 
     expect(provider).toBeInstanceOf(WebIdentityTokenProvider);
   });
 
-  it("falls back to the client secret without logging it", async () => {
+  it("ignores a client secret left in the environment unless opted in", async () => {
     const provider = await loadAuthProvider({ OIDC_CLIENT_SECRET: "s3cret" });
+
+    expect(provider).toBeInstanceOf(WebIdentityTokenProvider);
+  });
+
+  it("refuses to start with the secret flag set but no secret", async () => {
+    await expect(
+      loadAuthProvider({ OIDC_USE_CLIENT_SECRET: "true" }),
+    ).rejects.toThrow("OIDC_CLIENT_SECRET is not set");
+  });
+
+  it("falls back to the client secret without logging it", async () => {
+    const provider = await loadAuthProvider({
+      OIDC_USE_CLIENT_SECRET: "true",
+      OIDC_CLIENT_SECRET: "s3cret",
+    });
     const logger = { info: vi.fn(), warn: vi.fn(), debug: vi.fn() };
 
     expect(provider.type).toBe("client_secret");
