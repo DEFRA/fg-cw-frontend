@@ -5,12 +5,12 @@ import { createCaseListByTypeViewModel } from "../view-models/case-list-by-type.
 
 export const listCasesByTypeRoute = {
   method: "GET",
-  path: "/types/{caseType}/cases",
+  path: "/case-types/{caseType}/cases",
   async handler(request, h) {
     const { caseType } = request.params;
 
     if ("search" in request.query && !request.query.search) {
-      return h.redirect(`/types/${encodeURIComponent(caseType)}/cases`);
+      return h.redirect(`/case-types/${encodeURIComponent(caseType)}/cases`);
     }
 
     const assignedCaseId = getFlashValue(request, "assignedCaseId");

@@ -54,7 +54,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode, result } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases",
+      url: "/case-types/woodland/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -80,7 +80,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { result } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases",
+      url: "/case-types/woodland/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -97,7 +97,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode, result } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases",
+      url: "/case-types/woodland/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -115,7 +115,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode, headers } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases?search=",
+      url: "/case-types/woodland/cases?search=",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -123,7 +123,7 @@ describe("listCasesByTypeRoute", () => {
     });
 
     expect(statusCode).toEqual(302);
-    expect(headers.location).toBe("/types/woodland/cases");
+    expect(headers.location).toBe("/case-types/woodland/cases");
     expect(findCasesByTypeUseCase).not.toHaveBeenCalled();
   });
 
@@ -133,7 +133,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases?search=12345",
+      url: "/case-types/woodland/cases?search=12345",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -154,7 +154,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { result } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases",
+      url: "/case-types/woodland/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -162,7 +162,7 @@ describe("listCasesByTypeRoute", () => {
     });
 
     const $ = load(result);
-    expect($("form").attr("action")).toBe("/types/woodland/cases");
+    expect($("form").attr("action")).toBe("/case-types/woodland/cases");
   });
 
   it("logs assignment when assignedCaseId flash is set", async () => {
@@ -171,7 +171,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode } = await server.inject({
       method: "GET",
-      url: "/types/woodland/cases",
+      url: "/case-types/woodland/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -188,7 +188,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode } = await server.inject({
       method: "GET",
-      url: "/types/DOES-NOT-EXIST/cases",
+      url: "/case-types/DOES-NOT-EXIST/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -204,7 +204,7 @@ describe("listCasesByTypeRoute", () => {
 
     const { statusCode } = await server.inject({
       method: "GET",
-      url: "/types/WF-RESTRICTED/cases",
+      url: "/case-types/WF-RESTRICTED/cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",

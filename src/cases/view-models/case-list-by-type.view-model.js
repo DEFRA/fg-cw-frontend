@@ -9,7 +9,7 @@ export const createCaseListByTypeViewModel = ({
   const base = createCaseListViewModel({ page, request, assignedCaseId });
 
   const totalCount = page.data.pagination.totalCount;
-  const formAction = `/types/${encodeURIComponent(caseType)}/cases`;
+  const formAction = `/case-types/${encodeURIComponent(caseType)}/cases`;
   const title = `Cases \u2013 ${caseType}`;
 
   return {

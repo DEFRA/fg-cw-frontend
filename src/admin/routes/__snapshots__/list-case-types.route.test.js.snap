@@ -26,7 +26,7 @@ exports[`listCaseTypesRoute > renders case types page 1`] = `
   </thead>
   <tbody class="govuk-table__body">
     <tr class="govuk-table__row">
-      <th scope="row" class="govuk-table__header">        <a class="govuk-link" href="/types/woodland/cases">woodland</a>
+      <th scope="row" class="govuk-table__header">        <a class="govuk-link" href="/case-types/woodland/cases">woodland</a>
 </th>
       <td class="govuk-table__cell">[Name]</td>
       <td class="govuk-table__cell">        <strong class="govuk-tag govuk-tag--grey">
@@ -36,7 +36,7 @@ exports[`listCaseTypesRoute > renders case types page 1`] = `
 </td>
     </tr>
     <tr class="govuk-table__row">
-      <th scope="row" class="govuk-table__header">        <a class="govuk-link" href="/types/frps-private-beta/cases">frps-private-beta</a>
+      <th scope="row" class="govuk-table__header">        <a class="govuk-link" href="/case-types/frps-private-beta/cases">frps-private-beta</a>
 </th>
       <td class="govuk-table__cell">[Name]</td>
       <td class="govuk-table__cell">        <strong class="govuk-tag govuk-tag--grey">
