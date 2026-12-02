@@ -18,7 +18,7 @@ export const createCaseTypeListViewModel = ({ page, request }) => {
         rows: caseTypeList.map(({ code }) => ({
           code: {
             text: code,
-            href: `/types/${code}/cases`,
+            href: `/case-types/${encodeURIComponent(code)}/cases`,
           },
           name: PLACEHOLDER_NAME,
           status: PLACEHOLDER_STATUS,
