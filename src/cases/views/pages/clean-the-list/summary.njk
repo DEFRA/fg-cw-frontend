@@ -4,32 +4,35 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {% block contentMain %}
-  {{ caseListTabs(data.navigation) }}
-  <div class="govuk-tabs__panel">
-    <h1 class="govuk-heading-l">{{ data.title }}</h1>
-    <p class="govuk-body">{{ data.intro }}</p>
-    <p class="govuk-body govuk-!-margin-bottom-6">{{ data.progress }}</p>
+  {# Same width as the case list these pages sit beside. #}
+  <div class="app-case-list-page">
+    {{ caseListTabs(data.navigation) }}
+    <div class="govuk-tabs__panel">
+      <h1 class="govuk-heading-l">{{ data.title }}</h1>
+      <p class="govuk-body">{{ data.intro }}</p>
+      <p class="govuk-body govuk-!-margin-bottom-6">{{ data.progress }}</p>
 
-    {% if data.assign %}
-      <form
-        id="assign-issues"
-        method="GET"
-        action="{{ data.assign.action }}"
-        novalidate
-      ></form>
-      {{
-        govukButton({
-          text: data.assign.buttonText,
-          attributes: { form: "assign-issues" }
-        })
-      }}
-    {% endif %}
+      {% if data.assign %}
+        <form
+          id="assign-issues"
+          method="GET"
+          action="{{ data.assign.action }}"
+          novalidate
+        ></form>
+        {{
+          govukButton({
+            text: data.assign.buttonText,
+            attributes: { form: "assign-issues" }
+          })
+        }}
+      {% endif %}
 
-    {# The backend's platform table component, as on the issue page. #}
-    {% if data.table.rows.length %}
-      {{ dynamicContent([data.table]) }}
-    {% else %}
-      <p class="govuk-body">{{ data.emptyText }}</p>
-    {% endif %}
+      {# The backend's platform table component, as on the issue page. #}
+      {% if data.table.rows.length %}
+        {{ dynamicContent([data.table]) }}
+      {% else %}
+        <p class="govuk-body">{{ data.emptyText }}</p>
+      {% endif %}
+    </div>
   </div>
 {% endblock %}

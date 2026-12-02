@@ -6,62 +6,65 @@
 {% from "govuk/components/tag/macro.njk" import govukTag %}
 
 {% block contentMain %}
-  {{ caseListTabs(data.navigation) }}
-  <div class="govuk-tabs__panel">
-    <a
-      class="govuk-back-link govuk-!-margin-top-0"
-      href="{{ data.backLink.href }}"
-      >{{ data.backLink.text }}</a
-    >
-    <h1 class="govuk-heading-l">
-      {{ data.heading }}:
-      {{
-        govukTag({
-          text: data.status.text,
-          classes: "govuk-tag--" + data.status.colour
-        })
-      }}
-    </h1>
-    {% if data.name %}
-      <p class="govuk-body">{{ data.name }}</p>
-    {% endif %}
-    <p class="govuk-body">
-      <strong>Assigned to:</strong> {{ data.assignedTo }}
-    </p>
+  {# Same width as the case list these pages sit beside. #}
+  <div class="app-case-list-page">
+    {{ caseListTabs(data.navigation) }}
+    <div class="govuk-tabs__panel">
+      <a
+        class="govuk-back-link govuk-!-margin-top-0"
+        href="{{ data.backLink.href }}"
+        >{{ data.backLink.text }}</a
+      >
+      <h1 class="govuk-heading-l">
+        {{ data.heading }}:
+        {{
+          govukTag({
+            text: data.status.text,
+            classes: "govuk-tag--" + data.status.colour
+          })
+        }}
+      </h1>
+      {% if data.name %}
+        <p class="govuk-body">{{ data.name }}</p>
+      {% endif %}
+      <p class="govuk-body">
+        <strong>Assigned to:</strong> {{ data.assignedTo }}
+      </p>
 
-    {% if data.notice %}
-      {{ govukInsetText({ text: data.notice }) }}
-    {% endif %}
+      {% if data.notice %}
+        {{ govukInsetText({ text: data.notice }) }}
+      {% endif %}
 
-    {# The backend's platform table component, as on the summary. #}
-    {{ dynamicContent([data.table]) }}
+      {# The backend's platform table component, as on the summary. #}
+      {{ dynamicContent([data.table]) }}
 
-    {# A form action (start, re-open) stands alone; the others are links. #}
-    {% set first = data.actions[0] %}
-    {% if first and first.form %}
-      <form method="POST" action="{{ first.form }}" novalidate>
-        <input type="hidden" name="version" value="{{ data.version }}" />
+      {# A form action (start, re-open) stands alone; the others are links. #}
+      {% set first = data.actions[0] %}
+      {% if first and first.form %}
+        <form method="POST" action="{{ first.form }}" novalidate>
+          <input type="hidden" name="version" value="{{ data.version }}" />
+          <div class="govuk-button-group">
+            {{ govukButton({ text: first.text }) }}
+            {% if first.cancel %}
+              <a class="govuk-link" href="{{ first.cancel.href }}"
+                >{{ first.cancel.text }}</a
+              >
+            {% endif %}
+          </div>
+        </form>
+      {% elif first %}
         <div class="govuk-button-group">
-          {{ govukButton({ text: first.text }) }}
-          {% if first.cancel %}
-            <a class="govuk-link" href="{{ first.cancel.href }}"
-              >{{ first.cancel.text }}</a
-            >
-          {% endif %}
+          {% for action in data.actions %}
+            {{
+              govukButton({
+                text: action.text,
+                href: action.href,
+                classes: action.classes
+              })
+            }}
+          {% endfor %}
         </div>
-      </form>
-    {% elif first %}
-      <div class="govuk-button-group">
-        {% for action in data.actions %}
-          {{
-            govukButton({
-              text: action.text,
-              href: action.href,
-              classes: action.classes
-            })
-          }}
-        {% endfor %}
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
   </div>
 {% endblock %}
