@@ -119,9 +119,21 @@ describe("cleanTheListRoutes", () => {
             [
               { component: "url", text: "WM-1", href: "/cases/abc" },
               {
-                component: "key-value-list",
-                rows: [{ label: "Reservoir", text: "Lined" }],
-                emptyText: "-",
+                component: "container",
+                items: [
+                  {
+                    component: "paragraph",
+                    classes: "govuk-body govuk-!-margin-bottom-1",
+                    items: [
+                      {
+                        component: "text",
+                        text: "Reservoir: ",
+                        classes: "govuk-!-font-weight-bold",
+                      },
+                      { component: "text", text: "Lined" },
+                    ],
+                  },
+                ],
               },
             ],
           ],

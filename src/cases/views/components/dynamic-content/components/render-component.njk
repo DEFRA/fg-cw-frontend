@@ -22,14 +22,6 @@
     {{ defraText(params) }}
   {% elif component == "hint" %}
     <div class="govuk-hint govuk-!-margin-bottom-0">{{ params.text }}</div>
-  {% elif component == "key-value-list" %}
-    {% for row in params.rows %}
-      <p class="govuk-body govuk-!-margin-bottom-1">
-        <strong>{{ row.label }}:</strong> {{ row.text }}
-      </p>
-    {% else %}
-      {{ params.emptyText }}
-    {% endfor %}
   {% elif component == "checkbox" %}
     <div class="govuk-checkboxes govuk-checkboxes--small">
       <div class="govuk-checkboxes__item">
