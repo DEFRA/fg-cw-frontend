@@ -4,8 +4,8 @@ import { createCaseListByTypeViewModel } from "./case-list-by-type.view-model.js
 vi.mock("../../common/view-models/header.view-model.js");
 
 const mockRequest = {
-  path: "/types/woodland/cases",
-  url: new URL("http://localhost:3000/types/woodland/cases"),
+  path: "/case-types/woodland/cases",
+  url: new URL("http://localhost:3000/case-types/woodland/cases"),
   query: {},
 };
 
@@ -109,7 +109,7 @@ describe("createCaseListByTypeViewModel", () => {
       caseType: "woodland",
     });
 
-    expect(result.data.formAction).toBe("/types/woodland/cases");
+    expect(result.data.formAction).toBe("/case-types/woodland/cases");
   });
 
   it("does not set emptyMessage when there are cases", () => {
@@ -152,13 +152,13 @@ describe("createCaseListByTypeViewModel", () => {
       page: createMockPage([]),
       request: {
         ...mockRequest,
-        path: "/types/WF%20SPACE/cases",
-        url: new URL("http://localhost:3000/types/WF%20SPACE/cases"),
+        path: "/case-types/WF%20SPACE/cases",
+        url: new URL("http://localhost:3000/case-types/WF%20SPACE/cases"),
       },
       caseType: "WF SPACE",
     });
 
-    expect(result.data.formAction).toBe("/types/WF%20SPACE/cases");
+    expect(result.data.formAction).toBe("/case-types/WF%20SPACE/cases");
   });
 
   it("has empty breadcrumbs", () => {
@@ -180,7 +180,7 @@ describe("createCaseListByTypeViewModel", () => {
 
     const caseTypeHeader = result.data.tabItems[0].data.head[2];
     expect(caseTypeHeader.html).toContain(
-      'href="/types/woodland/cases?workflowCode=asc"',
+      'href="/case-types/woodland/cases?workflowCode=asc"',
     );
   });
 });

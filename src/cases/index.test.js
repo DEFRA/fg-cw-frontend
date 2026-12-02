@@ -65,6 +65,10 @@ describe("cases", () => {
       },
       {
         method: "get",
+        path: "/case-types/{caseType}/cases",
+      },
+      {
+        method: "get",
         path: "/cases/{caseId}/{tabId}",
       },
       {
@@ -82,10 +86,6 @@ describe("cases", () => {
       {
         method: "get",
         path: "/secret/workflow/{workflowCode}",
-      },
-      {
-        method: "get",
-        path: "/types/{caseType}/cases",
       },
       {
         method: "get",
