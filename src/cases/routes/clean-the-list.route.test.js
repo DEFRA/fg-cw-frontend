@@ -48,24 +48,33 @@ describe("cleanTheListRoutes", () => {
         navigation,
         intro: "Where SBIs have more than one application...",
         progress: "0 of 1 issues completed.",
-        assign: {
-          action: `${page}/assign`,
-          buttonText: "Reassign issues",
-          heading: "Reassign",
-        },
-        head: [{ text: "Issue" }, { text: "Status" }],
-        rows: [
-          {
-            select: { value: "eyJzYmkiOiIxIn0", label: "Select SBI 1" },
-            cells: [
-              [
-                { component: "url", text: "SBI 1", href: issue },
-                { component: "hint", text: "2 applications, £100" },
-              ],
-              [{ component: "status", text: "Not started", colour: "blue" }],
+        assign: { action: `${page}/assign`, buttonText: "Reassign issues" },
+        table: {
+          component: "table",
+          caption: "Clean the list",
+          captionClasses: "govuk-visually-hidden",
+          head: [{ text: "Reassign" }, { text: "Issue" }, { text: "Status" }],
+          rows: [
+            [
+              {
+                component: "checkbox",
+                id: "issue-1",
+                name: "issue",
+                form: "assign-issues",
+                value: "eyJzYmkiOiIxIn0",
+                label: "Select SBI 1",
+              },
+              {
+                component: "container",
+                items: [
+                  { component: "url", text: "SBI 1", href: issue },
+                  { component: "hint", text: "2 applications, £100" },
+                ],
+              },
+              { component: "status", text: "Not started", colour: "blue" },
             ],
-          },
-        ],
+          ],
+        },
       },
     });
 
@@ -103,11 +112,12 @@ describe("cleanTheListRoutes", () => {
         name: "Elmwood Land Co",
         assignedTo: "Not assigned",
         notice: null,
-        head: [{ text: "Case ID" }, { text: "Items" }],
-        rows: [
-          [
-            [{ component: "url", text: "WM-1", href: "/cases/abc" }],
+        table: {
+          component: "table",
+          head: [{ text: "Case ID" }, { text: "Items" }],
+          rows: [
             [
+              { component: "url", text: "WM-1", href: "/cases/abc" },
               {
                 component: "key-value-list",
                 rows: [{ label: "Reservoir", text: "Lined" }],
@@ -115,7 +125,7 @@ describe("cleanTheListRoutes", () => {
               },
             ],
           ],
-        ],
+        },
         version: 2,
         actions: [{ form: `${issue}/start`, text: "Set to In progress" }],
       },

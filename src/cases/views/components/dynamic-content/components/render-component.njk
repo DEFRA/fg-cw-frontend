@@ -30,6 +30,25 @@
     {% else %}
       {{ params.emptyText }}
     {% endfor %}
+  {% elif component == "checkbox" %}
+    <div class="govuk-checkboxes govuk-checkboxes--small">
+      <div class="govuk-checkboxes__item">
+        <input
+          class="govuk-checkboxes__input"
+          id="{{ params.id }}"
+          name="{{ params.name }}"
+          type="checkbox"
+          value="{{ params.value }}"
+          {% if params.form %}form="{{ params.form }}"{% endif %}
+        />
+        <label
+          class="govuk-label govuk-checkboxes__label"
+          for="{{ params.id }}"
+        >
+          <span class="govuk-visually-hidden">{{ params.label }}</span>
+        </label>
+      </div>
+    </div>
   {% elif component == "paragraph" %}
     {{ defraParagraph(params, renderDefraComponent) }}
   {% elif component == "url" %}

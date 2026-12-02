@@ -25,64 +25,11 @@
       }}
     {% endif %}
 
-    <table class="govuk-table">
-      <caption class="govuk-table__caption govuk-visually-hidden">
-        {{ data.title }}
-      </caption>
-      <thead class="govuk-table__head">
-        <tr class="govuk-table__row">
-          {% if data.assign %}
-            <th scope="col" class="govuk-table__header">
-              {{ data.assign.heading }}
-            </th>
-          {% endif %}
-          {% for heading in data.head %}
-            <th scope="col" class="govuk-table__header">{{ heading.text }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody class="govuk-table__body">
-        {% for row in data.rows %}
-          <tr class="govuk-table__row">
-            {% if row.select %}
-              <td class="govuk-table__cell">
-                <div class="govuk-checkboxes govuk-checkboxes--small">
-                  <div class="govuk-checkboxes__item">
-                    <input
-                      class="govuk-checkboxes__input"
-                      id="issue-{{ loop.index }}"
-                      name="issue"
-                      form="assign-issues"
-                      type="checkbox"
-                      value="{{ row.select.value }}"
-                    />
-                    <label
-                      class="govuk-label govuk-checkboxes__label"
-                      for="issue-{{ loop.index }}"
-                    >
-                      <span class="govuk-visually-hidden"
-                        >{{ row.select.label }}</span
-                      >
-                    </label>
-                  </div>
-                </div>
-              </td>
-            {% endif %}
-            {% for cell in row.cells %}
-              <td class="govuk-table__cell">{{ dynamicContent(cell) }}</td>
-            {% endfor %}
-          </tr>
-        {% else %}
-          <tr class="govuk-table__row">
-            <td
-              class="govuk-table__cell"
-              colspan="{{ data.head.length + (1 if data.assign else 0) }}"
-            >
-              {{ data.emptyText }}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    {# The backend's platform table component, as on the issue page. #}
+    {% if data.table.rows.length %}
+      {{ dynamicContent([data.table]) }}
+    {% else %}
+      <p class="govuk-body">{{ data.emptyText }}</p>
+    {% endif %}
   </div>
 {% endblock %}

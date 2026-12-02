@@ -33,27 +33,8 @@
       {{ govukInsetText({ text: data.notice }) }}
     {% endif %}
 
-    <table class="govuk-table">
-      <caption class="govuk-table__caption govuk-visually-hidden">
-        Applications for {{ data.heading }}
-      </caption>
-      <thead class="govuk-table__head">
-        <tr class="govuk-table__row">
-          {% for heading in data.head %}
-            <th scope="col" class="govuk-table__header">{{ heading.text }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody class="govuk-table__body">
-        {% for cells in data.rows %}
-          <tr class="govuk-table__row">
-            {% for cell in cells %}
-              <td class="govuk-table__cell">{{ dynamicContent(cell) }}</td>
-            {% endfor %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    {# The backend's platform table component, as on the summary. #}
+    {{ dynamicContent([data.table]) }}
 
     {# A form action (start, re-open) stands alone; the others are links. #}
     {% set first = data.actions[0] %}
