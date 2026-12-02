@@ -1,3 +1,4 @@
+import { config } from "../common/config.js";
 import { editComponentsRoute } from "../temp/routes/edit-components.route.js";
 import { viewComponentsRoute } from "../temp/routes/get-components.route.js";
 import { updateComponentsRoute } from "../temp/routes/update-components.route.js";
@@ -11,6 +12,7 @@ import {
 } from "./routes/confirm-stage-outcome.route.js";
 import { getSecretWorkflowRoute } from "./routes/get-secret-workflow.route.js";
 import { getSecretRoute } from "./routes/get-secret.route.js";
+import { listCasesByTypeRoute } from "./routes/list-cases-by-type.route.js";
 import { listCasesRoute } from "./routes/list-cases.route.js";
 import { listTasksRoute } from "./routes/list-tasks.route.js";
 import { createNoteRoute } from "./routes/notes/create-note.route.js";
@@ -31,6 +33,7 @@ export const cases = {
       const routes = [
         ...casePageRoutes,
         ...agreementsProxyRoutes,
+        listCasesByTypeRoute,
         listCasesRoute,
         reportRoute,
         pageActionRoute,
@@ -49,10 +52,15 @@ export const cases = {
         viewAssignUserToCaseRoute,
         assignUserToCaseRoute,
         viewCaseTabRoute,
-        viewComponentsRoute,
-        editComponentsRoute,
-        updateComponentsRoute,
       ];
+
+      if (config.get("isComponentEditorEnabled")) {
+        routes.push(
+          viewComponentsRoute,
+          editComponentsRoute,
+          updateComponentsRoute,
+        );
+      }
 
       server.route(routes);
     },

@@ -31,7 +31,7 @@ describe("createCaseTypeListViewModel", () => {
       {
         code: {
           text: "woodland",
-          href: "/types/woodland/cases",
+          href: "/case-types/woodland/cases",
         },
         name: "[Name]",
         status: "[Status]",
@@ -39,7 +39,7 @@ describe("createCaseTypeListViewModel", () => {
       {
         code: {
           text: "frps-private-beta",
-          href: "/types/frps-private-beta/cases",
+          href: "/case-types/frps-private-beta/cases",
         },
         name: "[Name]",
         status: "[Status]",

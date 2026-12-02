@@ -10,3 +10,8 @@ coverage
 .cache
 .envrc
 .env
+
+# Key files
+*.pem
+*.key
+*.pfx

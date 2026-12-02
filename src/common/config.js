@@ -119,6 +119,12 @@ export const config = convict({
     default: isProduction,
     env: "ENABLE_METRICS",
   },
+  isComponentEditorEnabled: {
+    doc: "Register the temporary case component editor routes",
+    format: Boolean,
+    default: false,
+    env: "ENABLE_COMPONENT_EDITOR",
+  },
   session: {
     cache: {
       engine: {
@@ -251,6 +257,20 @@ export const config = convict({
       format: String,
       default: "http://localhost:3100",
       env: "APP_BASE_URL",
+    },
+    useClientSecret: {
+      doc: "Temporary fallback: when true, authenticates to Entra with OIDC_CLIENT_SECRET instead of federated credentials",
+      format: Boolean,
+      default: false,
+      env: "OIDC_USE_CLIENT_SECRET",
+    },
+    clientSecret: {
+      doc: "Temporary fallback client secret, only used when OIDC_USE_CLIENT_SECRET is true",
+      format: String,
+      default: null,
+      nullable: true,
+      env: "OIDC_CLIENT_SECRET",
+      sensitive: true,
     },
     cookie: {
       password: {

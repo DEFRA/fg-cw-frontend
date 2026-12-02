@@ -5,7 +5,7 @@
 {% from "checkbox/macro.njk" import checkbox %}
 {% from "components/dynamic-content/components/status.njk" import defraStatus %}
 {% macro radio(params) %}
-  {% set id = "caseId-" + params.value %}
+  {% set id = (params.idPrefix + "-" if params.idPrefix else "") + "caseId-" + params.value %}
   <div class="govuk-radios__item">
     <input
       class="govuk-radios__input"
@@ -31,7 +31,7 @@
 {% for row in params.data.rows %}
   {%
     set processedRow = [
-      { html: radio({ name: "caseId", value: row.select.value }) },
+      { html: radio({ name: "caseId", value: row.select.value, idPrefix: params.tabId }) },
       row.linked,
       row.caseType,
       { html: idLink(row.id.href, row.id.text), attributes: row.id.attributes },
@@ -44,7 +44,18 @@
   %}
   {% set tableRows = (tableRows.push(processedRow), tableRows) %}
 {% endfor %}
-{% if params.data.rows.length == 0 and params.searchValue %}
+{% if params.emptyState %}
+  <p class="govuk-body">{{ params.emptyState.message }}</p>
+  {% if params.emptyState.firstPageHref %}
+    <p class="govuk-body">
+      <a href="{{ params.emptyState.firstPageHref }}" class="govuk-link"
+        >Go to the first page</a
+      >
+    </p>
+  {% endif %}
+{% elif params.data.rows.length == 0 and params.searchValue %}
+  {# Fallback for the case-type page, which doesn't pass emptyState. The Case
+     List gets this message from createEmptyState in case-list.view-model.js. #}
   <p class="govuk-body">There are no cases matching your search criteria</p>
 {% else %}
   <form method="GET" action="/cases/assign-user" class="case-tabs">

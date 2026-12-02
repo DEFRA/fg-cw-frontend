@@ -33,6 +33,23 @@ const createAuthProvider = () => {
     });
   }
 
+  // Temporary fallback for environments whose federated credential is not yet
+  // usable. Set OIDC_USE_CLIENT_SECRET=false to switch to federation; the
+  // secret may stay in CDP meanwhile.
+  if (oidcConfig.useClientSecret) {
+    if (!oidcConfig.clientSecret) {
+      throw new Error(
+        "OIDC_USE_CLIENT_SECRET is true but OIDC_CLIENT_SECRET is not set",
+      );
+    }
+
+    // Not MockProvider: it logs the credential it returns.
+    return {
+      type: "client_secret",
+      getCredentials: async (_logger) => oidcConfig.clientSecret,
+    };
+  }
+
   return new WebIdentityTokenProvider({
     audience: [oidcConfig.federatedCredentials.audience],
     // The provider only refreshes once expiry has passed, so buy a minute of
