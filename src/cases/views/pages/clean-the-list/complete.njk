@@ -1,0 +1,26 @@
+{% extends '../layouts/case-layout.njk' %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block contentMain %}
+  <a class="govuk-back-link" href="{{ data.backLink.href }}"
+    >{{ data.backLink.text }}</a
+  >
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ data.title }}</h1>
+      {% if data.name %}
+        <p class="govuk-body">{{ data.name }}</p>
+      {% endif %}
+      <p class="govuk-body">{{ data.body }}</p>
+      <form method="POST" action="{{ data.form.action }}" novalidate>
+        <input type="hidden" name="version" value="{{ data.form.version }}" />
+        <div class="govuk-button-group">
+          {{ govukButton({ text: data.submitText }) }}
+          <a class="govuk-link" href="{{ data.cancel.href }}"
+            >{{ data.cancel.text }}</a
+          >
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

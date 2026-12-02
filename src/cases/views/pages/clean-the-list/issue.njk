@@ -1,0 +1,86 @@
+{% extends '../layouts/case-layout.njk' %}
+{% from "case-list-tabs/macro.njk" import caseListTabs %}
+{% from "dynamic-content/macro.njk" import dynamicContent %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% block contentMain %}
+  {{ caseListTabs(data.navigation) }}
+  <div class="govuk-tabs__panel">
+    <a
+      class="govuk-back-link govuk-!-margin-top-0"
+      href="{{ data.backLink.href }}"
+      >{{ data.backLink.text }}</a
+    >
+    <h1 class="govuk-heading-l">
+      {{ data.heading }}:
+      {{
+        govukTag({
+          text: data.status.text,
+          classes: "govuk-tag--" + data.status.colour
+        })
+      }}
+    </h1>
+    {% if data.name %}
+      <p class="govuk-body">{{ data.name }}</p>
+    {% endif %}
+    <p class="govuk-body">
+      <strong>Assigned to:</strong> {{ data.assignedTo }}
+    </p>
+
+    {% if data.notice %}
+      {{ govukInsetText({ text: data.notice }) }}
+    {% endif %}
+
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-visually-hidden">
+        Applications for {{ data.heading }}
+      </caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          {% for heading in data.head %}
+            <th scope="col" class="govuk-table__header">{{ heading.text }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for cells in data.rows %}
+          <tr class="govuk-table__row">
+            {% for cell in cells %}
+              <td class="govuk-table__cell">{{ dynamicContent(cell) }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {# A form action (start, re-open) stands alone; the others are links. #}
+    {% set first = data.actions[0] %}
+    {% if first and first.form %}
+      <form method="POST" action="{{ first.form }}" novalidate>
+        <input type="hidden" name="version" value="{{ data.version }}" />
+        <div class="govuk-button-group">
+          {{ govukButton({ text: first.text }) }}
+          {% if first.cancel %}
+            <a class="govuk-link" href="{{ first.cancel.href }}"
+              >{{ first.cancel.text }}</a
+            >
+          {% endif %}
+        </div>
+      </form>
+    {% elif first %}
+      <div class="govuk-button-group">
+        {% for action in data.actions %}
+          {{
+            govukButton({
+              text: action.text,
+              href: action.href,
+              classes: action.classes
+            })
+          }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

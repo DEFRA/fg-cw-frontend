@@ -1,7 +1,20 @@
 import { getFlashValue } from "../../common/helpers/flash-helpers.js";
 import { logger } from "../../common/logger.js";
+import { findCaseTypeNavigationUseCase } from "../use-cases/clean-the-list.use-case.js";
 import { findCasesByTypeUseCase } from "../use-cases/find-cases-by-type.use-case.js";
 import { createCaseListByTypeViewModel } from "../view-models/case-list-by-type.view-model.js";
+
+// The extra tabs are a convenience: the case list still shows without them.
+const findNavigation = async (authContext, caseType) => {
+  try {
+    return (await findCaseTypeNavigationUseCase(authContext, caseType)).data;
+  } catch (error) {
+    logger.warn(
+      `Could not load tabs for case type ${caseType}: ${error.message}`,
+    );
+    return null;
+  }
+};
 
 export const listCasesByTypeRoute = {
   method: "GET",
@@ -23,17 +36,17 @@ export const listCasesByTypeRoute = {
       user: request.auth.credentials.user,
     };
 
-    const page = await findCasesByTypeUseCase(
-      authContext,
-      caseType,
-      request.query,
-    );
+    const [page, navigation] = await Promise.all([
+      findCasesByTypeUseCase(authContext, caseType, request.query),
+      findNavigation(authContext, caseType),
+    ]);
 
     const viewModel = createCaseListByTypeViewModel({
       page,
       request,
       caseType,
       assignedCaseId,
+      navigation,
     });
 
     return h.view("pages/case-list-by-type", viewModel);

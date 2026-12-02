@@ -1,0 +1,207 @@
+import hapi from "@hapi/hapi";
+import { load } from "cheerio";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { nunjucks } from "../../common/nunjucks/nunjucks.js";
+import {
+  findCleanTheListUseCase,
+  findIssueFormUseCase,
+  findIssueUseCase,
+  updateIssueUseCase,
+} from "../use-cases/clean-the-list.use-case.js";
+import { cleanTheListRoutes } from "./clean-the-list.route.js";
+
+vi.mock("../use-cases/clean-the-list.use-case.js");
+vi.mock("../../common/view-models/header.view-model.js");
+
+const page = "/case-types/water-management/pages/clean-the-list";
+const issue = `${page}/issues/eyJzYmkiOiIxIn0`;
+const auth = { credentials: { token: "token" }, strategy: "session" };
+const navigation = {
+  label: "Case lists",
+  items: [
+    { id: "cases", text: "Cases", href: "/case-types/water-management/cases" },
+    { id: "clean-the-list", text: "Clean the list", href: page, current: true },
+  ],
+};
+const text = ($, selector) => $(selector).text().replace(/\s+/g, " ").trim();
+
+describe("cleanTheListRoutes", () => {
+  let server;
+
+  beforeAll(async () => {
+    server = hapi.server();
+    server.route(cleanTheListRoutes);
+    await server.register([nunjucks]);
+    await server.initialize();
+  });
+
+  afterAll(async () => {
+    await server.stop();
+  });
+
+  it("renders the issues the backend resolved, with bulk reassign", async () => {
+    findCleanTheListUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        pageType: "clean-the-list",
+        title: "Clean the list",
+        navigation,
+        intro: "Where SBIs have more than one application...",
+        progress: "0 of 1 issues completed.",
+        assign: {
+          action: `${page}/assign`,
+          buttonText: "Reassign issues",
+          heading: "Reassign",
+        },
+        head: [{ text: "Issue" }, { text: "Status" }],
+        rows: [
+          {
+            select: { value: "eyJzYmkiOiIxIn0", label: "Select SBI 1" },
+            cells: [
+              [
+                { component: "url", text: "SBI 1", href: issue },
+                { component: "hint", text: "2 applications, £100" },
+              ],
+              [{ component: "status", text: "Not started", colour: "blue" }],
+            ],
+          },
+        ],
+      },
+    });
+
+    const { statusCode, result } = await server.inject({
+      method: "GET",
+      url: page,
+      auth,
+    });
+
+    expect(statusCode).toBe(200);
+    const $ = load(result);
+    expect(text($, "h1")).toBe("Clean the list");
+    expect($("[aria-current=page]").attr("href")).toBe(page);
+    expect(
+      $("th")
+        .map((_i, th) => $(th).text().trim())
+        .get(),
+    ).toEqual(["Reassign", "Issue", "Status"]);
+    expect($("input[name=issue]").attr("form")).toBe("assign-issues");
+    expect($("form#assign-issues").attr("action")).toBe(`${page}/assign`);
+    expect(text($, "tbody td:nth-child(2)")).toBe("SBI 1 2 applications, £100");
+    expect($(".govuk-tag--blue").text().trim()).toBe("Not started");
+  });
+
+  it("renders an issue's configured table and its form action", async () => {
+    findIssueUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        pageType: "issue",
+        title: "SBI 1",
+        navigation,
+        backLink: { href: page, text: "Back to clean the list" },
+        heading: "SBI 1",
+        status: { component: "status", text: "Not started", colour: "blue" },
+        name: "Elmwood Land Co",
+        assignedTo: "Not assigned",
+        notice: null,
+        head: [{ text: "Case ID" }, { text: "Items" }],
+        rows: [
+          [
+            [{ component: "url", text: "WM-1", href: "/cases/abc" }],
+            [
+              {
+                component: "key-value-list",
+                rows: [{ label: "Reservoir", text: "Lined" }],
+                emptyText: "-",
+              },
+            ],
+          ],
+        ],
+        version: 2,
+        actions: [{ form: `${issue}/start`, text: "Set to In progress" }],
+      },
+    });
+
+    const { result } = await server.inject({ method: "GET", url: issue, auth });
+
+    const $ = load(result);
+    expect(text($, "h1")).toBe("SBI 1: Not started");
+    expect(text($, "tbody td:nth-child(2)")).toBe("Reservoir: Lined");
+    expect($("form").attr("action")).toBe(`${issue}/start`);
+    expect($("input[name=version]").val()).toBe("2");
+  });
+
+  it("redirects where the backend says after a change", async () => {
+    updateIssueUseCase.mockResolvedValue({ redirect: issue });
+
+    const { statusCode, headers } = await server.inject({
+      method: "POST",
+      url: `${issue}/start`,
+      payload: { version: "0" },
+      auth,
+    });
+
+    expect(statusCode).toBe(302);
+    expect(headers.location).toBe(issue);
+    expect(updateIssueUseCase).toHaveBeenCalledWith(
+      { token: "token", user: undefined },
+      expect.objectContaining({ action: "start", issueKey: "eyJzYmkiOiIxIn0" }),
+      { version: "0" },
+    );
+  });
+
+  it("shows a refused contact again with the backend's error", async () => {
+    updateIssueUseCase.mockResolvedValue({
+      status: 400,
+      page: {
+        header: { navItems: [] },
+        data: {
+          pageType: "issue-contact",
+          title: "Contact customer",
+          backLink: { href: issue, text: "Back" },
+          caption: "SBI 1: Elmwood Land Co",
+          steps: ["Write to the customer."],
+          form: { action: `${issue}/contact`, version: 1 },
+          crmId: {
+            id: "crmId",
+            name: "crmId",
+            label: { text: "CRM ID" },
+            errorMessage: { text: "Enter the CRM ID" },
+          },
+          note: {
+            id: "note",
+            name: "note",
+            label: { text: "Note (optional)" },
+          },
+          submitText: "Confirm",
+          cancel: { href: issue, text: "Cancel and return" },
+          errorList: [{ text: "Enter the CRM ID", href: "#crmId" }],
+        },
+      },
+    });
+
+    const { statusCode, result } = await server.inject({
+      method: "POST",
+      url: `${issue}/contact`,
+      payload: { version: "1", crmId: "" },
+      auth,
+    });
+
+    expect(statusCode).toBe(400);
+    const $ = load(result);
+    expect(text($, ".govuk-error-summary")).toContain("Enter the CRM ID");
+    expect($("#crmId-error").length).toBe(1);
+  });
+
+  it("follows the backend back to the issue when a form no longer applies", async () => {
+    findIssueFormUseCase.mockResolvedValue({ redirect: issue });
+
+    const { statusCode, headers } = await server.inject({
+      method: "GET",
+      url: `${issue}/complete`,
+      auth,
+    });
+
+    expect(statusCode).toBe(302);
+    expect(headers.location).toBe(issue);
+  });
+});

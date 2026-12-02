@@ -1,12 +1,22 @@
 import Boom from "@hapi/boom";
 import hapi from "@hapi/hapi";
 import { load } from "cheerio";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { nunjucks } from "../../common/nunjucks/nunjucks.js";
+import { findCaseTypeNavigationUseCase } from "../use-cases/clean-the-list.use-case.js";
 import { findCasesByTypeUseCase } from "../use-cases/find-cases-by-type.use-case.js";
 import { listCasesByTypeRoute } from "./list-cases-by-type.route.js";
 
 vi.mock("../use-cases/find-cases-by-type.use-case.js");
+vi.mock("../use-cases/clean-the-list.use-case.js");
 vi.mock("../../common/view-models/header.view-model.js");
 
 const createMockPage = (cases, pagination = {}) => ({
@@ -46,6 +56,69 @@ describe("listCasesByTypeRoute", () => {
 
   afterAll(async () => {
     await server.stop();
+  });
+
+  beforeEach(() => {
+    findCaseTypeNavigationUseCase.mockResolvedValue({
+      data: { label: "Case lists", items: [] },
+    });
+  });
+
+  it("shows a Clean the list tab beside the cases when the backend offers one", async () => {
+    flashAssignedCaseId = undefined;
+    findCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+    findCaseTypeNavigationUseCase.mockResolvedValue({
+      data: {
+        label: "Case lists",
+        items: [
+          {
+            id: "cases",
+            text: "Cases",
+            href: "/case-types/woodland/cases",
+            current: true,
+          },
+          {
+            id: "clean-the-list",
+            text: "Clean the list",
+            href: "/case-types/woodland/pages/clean-the-list",
+            badge: { text: "3", label: "Issues not completed:" },
+            current: false,
+          },
+        ],
+      },
+    });
+
+    const { result } = await server.inject({
+      method: "GET",
+      url: "/case-types/woodland/cases",
+      auth: { credentials: { token: "mock-token" }, strategy: "session" },
+    });
+
+    const $ = load(result);
+    const tabs = $("nav.app-case-list-tabs a");
+    expect(tabs.map((_i, a) => $(a).attr("href")).get()).toEqual([
+      "/case-types/woodland/cases",
+      "/case-types/woodland/pages/clean-the-list",
+    ]);
+    expect($(tabs[0]).attr("aria-current")).toBe("page");
+    expect($(tabs[1]).text().replace(/\s+/g, " ").trim()).toBe(
+      "Clean the list Issues not completed: 3",
+    );
+  });
+
+  it("still shows the cases when the tabs cannot be loaded", async () => {
+    flashAssignedCaseId = undefined;
+    findCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+    findCaseTypeNavigationUseCase.mockRejectedValue(Boom.badGateway());
+
+    const { statusCode, result } = await server.inject({
+      method: "GET",
+      url: "/case-types/woodland/cases",
+      auth: { credentials: { token: "mock-token" }, strategy: "session" },
+    });
+
+    expect(statusCode).toBe(200);
+    expect(load(result)("nav.app-case-list-tabs")).toHaveLength(0);
   });
 
   it("returns a list of cases filtered by type", async () => {
