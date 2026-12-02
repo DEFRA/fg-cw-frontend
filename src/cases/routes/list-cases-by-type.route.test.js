@@ -101,6 +101,14 @@ describe("listCasesByTypeRoute", () => {
       "/case-types/woodland/pages/clean-the-list",
     ]);
     expect($(tabs[0]).attr("aria-current")).toBe("page");
+    expect(
+      $("nav.app-case-list-tabs li")
+        .map((_i, li) => $(li).attr("class"))
+        .get(),
+    ).toEqual([
+      "govuk-tabs__list-item govuk-tabs__list-item--selected",
+      "govuk-tabs__list-item",
+    ]);
     expect($(tabs[1]).text().replace(/\s+/g, " ").trim()).toBe(
       "Clean the list Issues not completed: 3",
     );

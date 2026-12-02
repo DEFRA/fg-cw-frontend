@@ -11,9 +11,8 @@
     >
       <ul class="govuk-tabs__list">
         {% for item in navigation.items %}
-          <li
-            class="govuk-tabs__list-item{% if item.current %}govuk-tabs__list-item--selected{% endif %}"
-          >
+          {% set itemClass = "govuk-tabs__list-item govuk-tabs__list-item--selected" if item.current else "govuk-tabs__list-item" %}
+          <li class="{{ itemClass }}">
             <a
               class="govuk-tabs__tab"
               href="{{ item.href }}"
