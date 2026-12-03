@@ -5,10 +5,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { nunjucks } from "../../common/nunjucks/nunjucks.js";
 import { flashContext } from "../../server/plugins/flash-context.js";
 import {
-  findCleanTheListUseCase,
-  findIssueFormUseCase,
-  findIssueUseCase,
-  updateIssueUseCase,
+  findPageUseCase,
+  submitPageUseCase,
 } from "../use-cases/clean-the-list.use-case.js";
 import { cleanTheListRoutes } from "./clean-the-list.route.js";
 
@@ -56,7 +54,7 @@ describe("cleanTheListRoutes", () => {
   });
 
   it("renders the issues the backend resolved, with bulk reassign", async () => {
-    findCleanTheListUseCase.mockResolvedValue({
+    findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
         pageType: "clean-the-list",
@@ -116,7 +114,7 @@ describe("cleanTheListRoutes", () => {
   });
 
   it("renders an issue's configured table and its form action", async () => {
-    findIssueUseCase.mockResolvedValue({
+    findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
         pageType: "issue",
@@ -155,7 +153,9 @@ describe("cleanTheListRoutes", () => {
           ],
         },
         version: 2,
-        actions: [{ form: `${issue}/start`, text: "Set to In progress" }],
+        actions: [
+          { form: issue, command: "start", text: "Set to In progress" },
+        ],
       },
     });
 
@@ -164,31 +164,37 @@ describe("cleanTheListRoutes", () => {
     const $ = load(result);
     expect(text($, "h1")).toBe("SBI 1: Not started");
     expect(text($, "tbody td:nth-child(2)")).toBe("Reservoir: Lined");
-    expect($("form button").attr("formaction")).toBe(`${issue}/start`);
+    expect($("form button").attr("formaction")).toBe(issue);
+    expect($("form button").attr("name")).toBe("command");
+    expect($("form button").val()).toBe("start");
     expect($("input[name=version]").val()).toBe("2");
   });
 
   it("redirects where the backend says after a change", async () => {
-    updateIssueUseCase.mockResolvedValue({ redirect: issue });
+    submitPageUseCase.mockResolvedValue({ redirect: issue });
 
     const { statusCode, headers } = await server.inject({
       method: "POST",
-      url: `${issue}/start`,
-      payload: { version: "0" },
+      url: issue,
+      payload: { version: "0", command: "start" },
       auth,
     });
 
     expect(statusCode).toBe(302);
     expect(headers.location).toBe(issue);
-    expect(updateIssueUseCase).toHaveBeenCalledWith(
+    expect(submitPageUseCase).toHaveBeenCalledWith(
       { token: "token", user: undefined },
-      expect.objectContaining({ action: "start", issueKey: "eyJzYmkiOiIxIn0" }),
-      { version: "0" },
+      {
+        caseType: "water-management",
+        pageKey: "clean-the-list",
+        path: "issues/eyJzYmkiOiIxIn0",
+      },
+      { version: "0", command: "start" },
     );
   });
 
   it("shows the backend's success message once after a redirect", async () => {
-    updateIssueUseCase.mockResolvedValue({
+    submitPageUseCase.mockResolvedValue({
       redirect: page,
       notification: {
         variant: "success",
@@ -196,7 +202,7 @@ describe("cleanTheListRoutes", () => {
         text: "SBI 1 has been resolved",
       },
     });
-    findCleanTheListUseCase.mockResolvedValue({
+    findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
         pageType: "clean-the-list",
@@ -238,7 +244,7 @@ describe("cleanTheListRoutes", () => {
   });
 
   it("shows a refused contact again with the backend's error", async () => {
-    updateIssueUseCase.mockResolvedValue({
+    submitPageUseCase.mockResolvedValue({
       status: 400,
       page: {
         header: { navItems: [] },
@@ -281,7 +287,7 @@ describe("cleanTheListRoutes", () => {
   });
 
   it("follows the backend back to the issue when a form no longer applies", async () => {
-    findIssueFormUseCase.mockResolvedValue({ redirect: issue });
+    findPageUseCase.mockResolvedValue({ redirect: issue });
 
     const { statusCode, headers } = await server.inject({
       method: "GET",

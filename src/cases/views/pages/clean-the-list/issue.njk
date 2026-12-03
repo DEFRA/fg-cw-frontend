@@ -50,6 +50,8 @@
                   govukButton({
                     text: action.text,
                     classes: action.classes,
+                    name: "command",
+                    value: action.command,
                     attributes: { formaction: action.form }
                   })
                 }}

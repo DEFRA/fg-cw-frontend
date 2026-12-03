@@ -1,19 +1,16 @@
 import { setFlashNotification } from "../../common/helpers/flash-helpers.js";
 import {
-  assignIssuesUseCase,
-  findAssignIssuesUseCase,
-  findCleanTheListUseCase,
-  findIssueFormUseCase,
-  findIssueUseCase,
-  updateIssueUseCase,
+  findPageUseCase,
+  submitPageUseCase,
 } from "../use-cases/clean-the-list.use-case.js";
 import {
   cleanTheListTemplate,
   createCleanTheListViewModel,
 } from "../view-models/clean-the-list.view-model.js";
 
+// The tab and every page configured below it. The backend owns which pages
+// exist; this only passes their path through.
 const page = "/case-types/{caseType}/pages/{pageKey}";
-const issue = `${page}/issues/{issueKey}`;
 
 const authContext = (request) => ({
   token: request.auth.credentials.token,
@@ -42,75 +39,36 @@ const respond = (h, request, result) => {
   return render(h, request, result);
 };
 
+const identity = (request) => ({
+  caseType: request.params.caseType,
+  pageKey: request.params.pageKey,
+  path: request.params.path ?? "",
+});
+
+const view = async (request, h) =>
+  respond(
+    h,
+    request,
+    await findPageUseCase(
+      authContext(request),
+      identity(request),
+      request.query,
+    ),
+  );
+
 export const cleanTheListRoutes = [
-  {
-    method: "GET",
-    path: page,
-    handler: async (request, h) =>
-      respond(
-        h,
-        request,
-        await findCleanTheListUseCase(authContext(request), request.params),
-      ),
-  },
-  {
-    method: "GET",
-    path: issue,
-    handler: async (request, h) =>
-      respond(
-        h,
-        request,
-        await findIssueUseCase(authContext(request), request.params),
-      ),
-  },
-  {
-    method: "GET",
-    path: `${issue}/{action}`,
-    handler: async (request, h) =>
-      respond(
-        h,
-        request,
-        await findIssueFormUseCase(authContext(request), request.params),
-      ),
-  },
+  { method: "GET", path: page, handler: view },
+  { method: "GET", path: `${page}/{path*}`, handler: view },
   {
     method: "POST",
-    path: `${issue}/{action}`,
+    path: `${page}/{path*}`,
     handler: async (request, h) =>
       respond(
         h,
         request,
-        await updateIssueUseCase(
+        await submitPageUseCase(
           authContext(request),
-          request.params,
-          request.payload ?? {},
-        ),
-      ),
-  },
-  {
-    method: "GET",
-    path: `${page}/assign`,
-    handler: async (request, h) =>
-      respond(
-        h,
-        request,
-        await findAssignIssuesUseCase(
-          authContext(request),
-          request.params,
-          [].concat(request.query.issue ?? []),
-        ),
-      ),
-  },
-  {
-    method: "POST",
-    path: `${page}/assign`,
-    handler: async (request, h) =>
-      respond(
-        h,
-        request,
-        await assignIssuesUseCase(
-          authContext(request),
-          request.params,
+          identity(request),
           request.payload ?? {},
         ),
       ),

@@ -6,10 +6,23 @@ const headers = (authContext) => ({
 
 const encode = encodeURIComponent;
 const typePath = (caseType) => `/types/${encode(caseType)}`;
-const pagePath = ({ caseType, pageKey }) =>
-  `${typePath(caseType)}/pages/${encode(pageKey)}`;
-const issuePath = (identity) =>
-  `${pagePath(identity)}/issues/${encode(identity.issueKey)}`;
+
+// The backend resolves the path below the tab against the case type's
+// configured pages, so it is passed through segment by segment.
+const pagePath = ({ caseType, pageKey, path }) =>
+  [
+    `${typePath(caseType)}/pages/${encode(pageKey)}`,
+    ...(path ? path.split("/").filter(Boolean).map(encode) : []),
+  ].join("/");
+
+const withQuery = (path, query = {}) => {
+  const params = new URLSearchParams(
+    Object.entries(query).flatMap(([name, value]) =>
+      [].concat(value).map((item) => [name, item]),
+    ),
+  );
+  return params.size ? `${path}?${params}` : path;
+};
 
 const get = async (authContext, path) =>
   (await wreck.get(path, { headers: headers(authContext) })).payload;
@@ -32,26 +45,8 @@ const post = async (authContext, path, payload) => {
 export const findCaseTypeNavigation = (authContext, caseType) =>
   get(authContext, `${typePath(caseType)}/navigation`);
 
-export const findCleanTheList = (authContext, identity) =>
-  get(authContext, pagePath(identity));
+export const findPage = (authContext, identity, query) =>
+  get(authContext, withQuery(pagePath(identity), query));
 
-export const findIssue = (authContext, identity) =>
-  get(authContext, issuePath(identity));
-
-export const findIssueForm = (authContext, identity) =>
-  get(authContext, `${issuePath(identity)}/${encode(identity.action)}`);
-
-export const updateIssue = (authContext, identity, payload) =>
-  post(
-    authContext,
-    `${issuePath(identity)}/${encode(identity.action)}`,
-    payload,
-  );
-
-export const findAssignIssues = (authContext, identity, issues) => {
-  const query = new URLSearchParams(issues.map((issue) => ["issue", issue]));
-  return get(authContext, `${pagePath(identity)}/assignments?${query}`);
-};
-
-export const assignIssues = (authContext, identity, payload) =>
-  post(authContext, `${pagePath(identity)}/assignments`, payload);
+export const submitPage = (authContext, identity, payload) =>
+  post(authContext, pagePath(identity), payload);

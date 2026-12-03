@@ -105,7 +105,7 @@ describe("cases", () => {
       },
       {
         method: "get",
-        path: "/case-types/{caseType}/pages/{pageKey}/assign",
+        path: "/case-types/{caseType}/pages/{pageKey}/{path*}",
       },
       {
         method: "get",
@@ -114,14 +114,6 @@ describe("cases", () => {
       {
         method: "get",
         path: "/cases/{caseId}/tasks/{taskGroupCode}/{taskCode}",
-      },
-      {
-        method: "get",
-        path: "/case-types/{caseType}/pages/{pageKey}/issues/{issueKey}",
-      },
-      {
-        method: "get",
-        path: "/case-types/{caseType}/pages/{pageKey}/issues/{issueKey}/{action}",
       },
       {
         method: "post",
@@ -149,15 +141,11 @@ describe("cases", () => {
       },
       {
         method: "post",
-        path: "/case-types/{caseType}/pages/{pageKey}/assign",
+        path: "/case-types/{caseType}/pages/{pageKey}/{path*}",
       },
       {
         method: "post",
         path: "/cases/{caseId}/stage/outcome/confirm",
-      },
-      {
-        method: "post",
-        path: "/case-types/{caseType}/pages/{pageKey}/issues/{issueKey}/{action}",
       },
       {
         method: "post",
