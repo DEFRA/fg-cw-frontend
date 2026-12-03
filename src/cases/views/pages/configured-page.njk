@@ -1,7 +1,8 @@
 {#
   Every configured page, rendered from the components the backend sends.
   A page with navigation sits in the case list's tabs, full width, like
-  the case list beside it; any other page is a two-thirds column. Forms,
+  the case list beside it; a `fullWidth` page (Compare) uses the whole
+  width; any other page is a two-thirds column. Forms,
   fields and their errors are components too, and the layout shows the
   error summary, so one template serves pages and forms alike.
 #}
@@ -27,6 +28,8 @@
         {{ dynamicContent(data.components) }}
       </div>
     </div>
+  {% elif data.fullWidth %}
+    <div class="app-case-list-page">{{ dynamicContent(data.components) }}</div>
   {% else %}
     {% if data.backLink %}
       {{ govukBackLink({ text: data.backLink.text, href: data.backLink.href }) }}

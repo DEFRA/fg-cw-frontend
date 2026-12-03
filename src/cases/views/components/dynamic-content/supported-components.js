@@ -7,6 +7,7 @@ export const supportedComponents = [
   "button",
   "checkbox",
   "checkboxes",
+  "comparison-table",
   "container",
   "copyToClipboard",
   "description-list",

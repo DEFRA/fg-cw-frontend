@@ -449,4 +449,121 @@ describe("cleanTheListRoutes", () => {
     expect(statusCode).toBe(302);
     expect(headers.location).toBe(issue);
   });
+
+  it("links to Compare in a new tab and downloads the CSV", async () => {
+    findPageUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        title: "SBI 1",
+        navigation,
+        errorList: [],
+        components: [
+          {
+            component: "paragraph",
+            classes: "govuk-body app-group-links",
+            items: [
+              {
+                component: "url",
+                text: "Compare all applications (opens in new tab)",
+                href: `${issue}/compare`,
+                target: "_blank",
+                classes: "govuk-link",
+              },
+              {
+                component: "url",
+                text: "Download as CSV",
+                href: `${issue}/compare.csv`,
+                download: true,
+                icon: "csv",
+                classes: "govuk-link",
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const { payload } = await server.inject({
+      method: "GET",
+      url: issue,
+      auth,
+    });
+    const $ = load(payload);
+    const [compare, csv] = $(".app-group-links a")
+      .toArray()
+      .map((a) => $(a));
+
+    expect(compare.attr("target")).toBe("_blank");
+    expect(compare.attr("rel")).toBe("noopener noreferrer");
+    expect(compare.attr("download")).toBeUndefined();
+    expect(csv.attr("download")).toBeDefined();
+    expect(csv.find("svg").attr("aria-hidden")).toBe("true");
+    expect(csv.text().replace(/\s+/g, " ").trim()).toBe("CSV Download as CSV");
+  });
+
+  it("renders Compare full width with one column per application", async () => {
+    findPageUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        title: "Compare the applications for this SBI",
+        fullWidth: true,
+        errorList: [],
+        components: [
+          { component: "heading", level: 1, text: "Compare the applications" },
+          {
+            component: "comparison-table",
+            caption: "Applications for SBI 1, one column for each case ID",
+            emptyValue: "Not asked",
+            columns: [{ text: "Case WM-1" }, { text: "Case WM-2" }],
+            sections: [
+              {
+                title: "Water source",
+                rows: [
+                  {
+                    label: "Where the water will come from",
+                    values: [["River", "Borehole <b>"], null],
+                  },
+                  { label: "Grant", values: ["£150,000", "£95,000"] },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const { statusCode, payload } = await server.inject({
+      method: "GET",
+      url: `${issue}/compare`,
+      auth,
+    });
+    const $ = load(payload);
+
+    expect(statusCode).toBe(200);
+    expect(findPageUseCase).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        path: `${issue.split("/pages/clean-the-list/")[1]}/compare`,
+      }),
+      {},
+    );
+    expect($(".govuk-grid-column-two-thirds").length).toBe(0);
+    expect(text($, ".app-compare caption")).toBe(
+      "Applications for SBI 1, one column for each case ID",
+    );
+    expect(
+      $(".app-compare thead th.app-compare__case")
+        .toArray()
+        .map((th) => $(th).text().trim()),
+    ).toEqual(["Case WM-1", "Case WM-2"]);
+    expect(text($, ".app-compare__section th")).toBe("Water source");
+    const [water, grant] = $(".app-compare tbody tr:not(.app-compare__section)")
+      .toArray()
+      .map((tr) => $(tr));
+    expect(water.find("td").first().html().trim()).toBe(
+      "River<br>Borehole &lt;b&gt;",
+    );
+    expect(text($, ".app-compare__none")).toBe("Not asked");
+    expect(grant.find("td").last().text().trim()).toBe("£95,000");
+  });
 });

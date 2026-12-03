@@ -29,6 +29,7 @@
 {% from "./select.njk" import defraSelect %}
 {% from "./inset-text.njk" import defraInsetText %}
 {% from "./pagination.njk" import defraPagination %}
+{% from "./comparison-table.njk" import defraComparisonTable %}
 
 {% macro renderDefraComponent(params) %}
   {%- set component = params.component or 'text' %}
@@ -112,5 +113,7 @@
     {{ defraInsetText(params) }}
   {% elif component == "pagination" %}
     {{ defraPagination(params) }}
+  {% elif component == "comparison-table" %}
+    {{ defraComparisonTable(params) }}
   {% endif %}
 {% endmacro %}
