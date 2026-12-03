@@ -20,6 +20,7 @@ export const supportedComponents = [
   "line-break",
   "notification-banner",
   "ordered-list",
+  "pagination",
   "panel",
   "paragraph",
   "select",

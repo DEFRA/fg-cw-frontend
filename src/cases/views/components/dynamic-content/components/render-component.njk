@@ -28,6 +28,7 @@
 {% from "./textarea.njk" import defraTextarea %}
 {% from "./select.njk" import defraSelect %}
 {% from "./inset-text.njk" import defraInsetText %}
+{% from "./pagination.njk" import defraPagination %}
 
 {% macro renderDefraComponent(params) %}
   {%- set component = params.component or 'text' %}
@@ -109,5 +110,7 @@
     {{ defraSelect(params) }}
   {% elif component == "inset-text" %}
     {{ defraInsetText(params) }}
+  {% elif component == "pagination" %}
+    {{ defraPagination(params) }}
   {% endif %}
 {% endmacro %}

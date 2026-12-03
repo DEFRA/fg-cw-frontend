@@ -381,6 +381,37 @@ describe("cleanTheListRoutes", () => {
     expect($("input[name=issue]").val()).toBe("eyJzYmkiOiIxIn0");
   });
 
+  it("renders the backend's paging links", async () => {
+    findPageUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        title: "Clean the list",
+        navigation,
+        errorList: [],
+        components: [
+          {
+            component: "pagination",
+            next: { href: `${page}?page=2` },
+            items: [
+              { number: 1, href: page, current: true },
+              { number: 2, href: `${page}?page=2`, current: false },
+            ],
+          },
+        ],
+      },
+    });
+
+    const { result } = await server.inject({
+      method: "GET",
+      url: page,
+      auth,
+    });
+
+    const $ = load(result);
+    expect($(".govuk-pagination__next a").attr("href")).toBe(`${page}?page=2`);
+    expect($("[aria-current=page]").last().text().trim()).toBe("1");
+  });
+
   it("refuses a page with a component it does not render", async () => {
     findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
