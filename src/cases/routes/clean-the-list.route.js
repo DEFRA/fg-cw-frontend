@@ -25,10 +25,22 @@ const render = (h, request, result, status = 200) =>
     )
     .code(status);
 
-// Every response is either a page to render, a refused change to render
-// again with its status, or somewhere to go next, with the backend's success
-// message shown once on the page it leads to (Post/Redirect/Get).
+// A file the backend built, such as a group's comparison as CSV.
+const sendFile = (h, { filename, contentType, content }) =>
+  h
+    .response(content)
+    .type(contentType)
+    .header(
+      "content-disposition",
+      `attachment; filename="${filename.replace(/[^\w.-]/g, "-")}"`,
+    );
+
+// Every response is a page to render, a refused change to render again with
+// its status, a file to download, or somewhere to go next, with the
+// backend's success message shown once on the page it leads to
+// (Post/Redirect/Get).
 const respond = (h, request, result) => {
+  if (result.download) return sendFile(h, result.download);
   if (result.redirect) {
     if (result.notification) {
       setFlashNotification(request, result.notification);

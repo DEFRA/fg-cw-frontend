@@ -566,4 +566,27 @@ describe("cleanTheListRoutes", () => {
     expect(text($, ".app-compare__none")).toBe("Not asked");
     expect(grant.find("td").last().text().trim()).toBe("£95,000");
   });
+
+  it("sends the backend's CSV as a file", async () => {
+    findPageUseCase.mockResolvedValue({
+      download: {
+        filename: "compare-sbi-1.csv",
+        contentType: "text/csv; charset=utf-8",
+        content: '\uFEFF"Section","Question","Case WM-1"\r\n',
+      },
+    });
+
+    const { statusCode, headers, payload } = await server.inject({
+      method: "GET",
+      url: `${issue}/compare.csv`,
+      auth,
+    });
+
+    expect(statusCode).toBe(200);
+    expect(headers["content-type"]).toBe("text/csv; charset=utf-8");
+    expect(headers["content-disposition"]).toBe(
+      'attachment; filename="compare-sbi-1.csv"',
+    );
+    expect(payload).toBe('\uFEFF"Section","Question","Case WM-1"\r\n');
+  });
 });
