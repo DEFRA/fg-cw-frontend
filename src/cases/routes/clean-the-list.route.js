@@ -1,3 +1,4 @@
+import { setFlashNotification } from "../../common/helpers/flash-helpers.js";
 import {
   assignIssuesUseCase,
   findAssignIssuesUseCase,
@@ -28,9 +29,15 @@ const render = (h, request, result, status = 200) =>
     .code(status);
 
 // Every response is either a page to render, a refused change to render
-// again with its status, or somewhere to go next.
+// again with its status, or somewhere to go next, with the backend's success
+// message shown once on the page it leads to (Post/Redirect/Get).
 const respond = (h, request, result) => {
-  if (result.redirect) return h.redirect(result.redirect);
+  if (result.redirect) {
+    if (result.notification) {
+      setFlashNotification(request, result.notification);
+    }
+    return h.redirect(result.redirect);
+  }
   if (result.status) return render(h, request, result.page, result.status);
   return render(h, request, result);
 };

@@ -1,7 +1,9 @@
 import hapi from "@hapi/hapi";
+import yar from "@hapi/yar";
 import { load } from "cheerio";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { nunjucks } from "../../common/nunjucks/nunjucks.js";
+import { flashContext } from "../../server/plugins/flash-context.js";
 import {
   findCleanTheListUseCase,
   findIssueFormUseCase,
@@ -31,7 +33,21 @@ describe("cleanTheListRoutes", () => {
   beforeAll(async () => {
     server = hapi.server();
     server.route(cleanTheListRoutes);
-    await server.register([nunjucks]);
+    await server.register([
+      nunjucks,
+      flashContext,
+      {
+        plugin: yar,
+        options: {
+          name: "session",
+          storeBlank: false,
+          cookieOptions: {
+            password: "a-test-password-that-is-at-least-32-characters",
+            isSecure: false,
+          },
+        },
+      },
+    ]);
     await server.initialize();
   });
 
@@ -169,6 +185,56 @@ describe("cleanTheListRoutes", () => {
       expect.objectContaining({ action: "start", issueKey: "eyJzYmkiOiIxIn0" }),
       { version: "0" },
     );
+  });
+
+  it("shows the backend's success message once after a redirect", async () => {
+    updateIssueUseCase.mockResolvedValue({
+      redirect: page,
+      notification: {
+        variant: "success",
+        title: "Issue resolved",
+        text: "SBI 1 has been resolved",
+      },
+    });
+    findCleanTheListUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        pageType: "clean-the-list",
+        title: "Clean the list",
+        navigation,
+        progress: "1 of 1 issues resolved.",
+        table: { component: "table", head: [], rows: [] },
+        emptyText: "None",
+      },
+    });
+
+    const posted = await server.inject({
+      method: "POST",
+      url: `${issue}/resolve`,
+      payload: { version: "1" },
+      auth,
+    });
+    const cookie = posted.headers["set-cookie"][0].split(";")[0];
+    const first = await server.inject({
+      method: "GET",
+      url: page,
+      auth,
+      headers: { cookie },
+    });
+    const again = await server.inject({
+      method: "GET",
+      url: page,
+      auth,
+      headers: {
+        cookie: first.headers["set-cookie"]?.[0].split(";")[0] ?? cookie,
+      },
+    });
+
+    expect(posted.headers.location).toBe(page);
+    expect(text(load(first.result), ".govuk-notification-banner")).toContain(
+      "SBI 1 has been resolved",
+    );
+    expect(load(again.result)(".govuk-notification-banner").length).toBe(0);
   });
 
   it("shows a refused contact again with the backend's error", async () => {

@@ -52,7 +52,20 @@
           {% for issue in data.form.issues %}
             <input type="hidden" name="issue" value="{{ issue }}" />
           {% endfor %}
-          {{ govukSelect(data.assignee) }}
+          {# The backend marks the caseworker select for the autocomplete. #}
+          {{
+            govukSelect({
+              id: data.assignee.id,
+              name: data.assignee.name,
+              label: data.assignee.label,
+              hint: data.assignee.hint,
+              items: data.assignee.items,
+              errorMessage: data.assignee.errorMessage,
+              attributes: {
+                "data-module": "app-autocomplete"
+              } if data.assignee.autocomplete else {}
+            })
+          }}
           <div class="govuk-button-group">
             {{ govukButton({ text: data.submitText }) }}
             <a class="govuk-link" href="{{ data.cancel.href }}"
