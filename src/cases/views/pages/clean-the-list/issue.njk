@@ -38,32 +38,33 @@
       {# The backend's platform table component, as on the summary. #}
       {{ dynamicContent([data.table]) }}
 
-      {# A form action (start) stands alone; the others are links. #}
-      {% set first = data.actions[0] %}
-      {% if first and first.form %}
-        <form method="POST" action="{{ first.form }}" novalidate>
+      {# The configured actions, in order. One that posts straight away
+         (start) is a button in the form; one that opens a page is a link. #}
+      {% if data.actions | length %}
+        <form method="POST" novalidate>
           <input type="hidden" name="version" value="{{ data.version }}" />
           <div class="govuk-button-group">
-            {{ govukButton({ text: first.text }) }}
-            {% if first.cancel %}
-              <a class="govuk-link" href="{{ first.cancel.href }}"
-                >{{ first.cancel.text }}</a
-              >
-            {% endif %}
+            {% for action in data.actions %}
+              {% if action.form %}
+                {{
+                  govukButton({
+                    text: action.text,
+                    classes: action.classes,
+                    attributes: { formaction: action.form }
+                  })
+                }}
+              {% else %}
+                {{
+                  govukButton({
+                    text: action.text,
+                    href: action.href,
+                    classes: action.classes
+                  })
+                }}
+              {% endif %}
+            {% endfor %}
           </div>
         </form>
-      {% elif first %}
-        <div class="govuk-button-group">
-          {% for action in data.actions %}
-            {{
-              govukButton({
-                text: action.text,
-                href: action.href,
-                classes: action.classes
-              })
-            }}
-          {% endfor %}
-        </div>
       {% endif %}
     </div>
   </div>

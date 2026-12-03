@@ -164,7 +164,7 @@ describe("cleanTheListRoutes", () => {
     const $ = load(result);
     expect(text($, "h1")).toBe("SBI 1: Not started");
     expect(text($, "tbody td:nth-child(2)")).toBe("Reservoir: Lined");
-    expect($("form").attr("action")).toBe(`${issue}/start`);
+    expect($("form button").attr("formaction")).toBe(`${issue}/start`);
     expect($("input[name=version]").val()).toBe("2");
   });
 
