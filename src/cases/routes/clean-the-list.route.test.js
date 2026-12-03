@@ -57,38 +57,47 @@ describe("cleanTheListRoutes", () => {
     findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
-        pageType: "clean-the-list",
         title: "Clean the list",
         navigation,
-        intro: "Where SBIs have more than one application...",
-        progress: "0 of 1 issues resolved.",
-        assign: { action: `${page}/assign`, buttonText: "Reassign issues" },
-        table: {
-          component: "table",
-          caption: "Clean the list",
-          captionClasses: "govuk-visually-hidden",
-          head: [{ text: "Reassign" }, { text: "Issue" }, { text: "Status" }],
-          rows: [
-            [
-              {
-                component: "checkbox",
-                id: "issue-1",
-                name: "issue",
-                form: "assign-issues",
-                value: "eyJzYmkiOiIxIn0",
-                label: "Select SBI 1",
-              },
-              {
-                component: "container",
-                items: [
-                  { component: "url", text: "SBI 1", href: issue },
-                  { component: "hint", text: "2 applications, £100" },
-                ],
-              },
-              { component: "status", text: "Not started", colour: "blue" },
+        errorList: [],
+        components: [
+          { component: "heading", level: 1, size: "l", text: "Clean the list" },
+          { component: "paragraph", text: "0 of 1 issues resolved." },
+          {
+            component: "form",
+            id: "assign-issues",
+            method: "GET",
+            formAction: `${page}/assign`,
+            hiddenFields: [],
+            components: [{ component: "button", text: "Reassign issues" }],
+          },
+          {
+            component: "table",
+            caption: "Clean the list",
+            captionClasses: "govuk-visually-hidden",
+            head: [{ text: "Reassign" }, { text: "Issue" }, { text: "Status" }],
+            rows: [
+              [
+                {
+                  component: "checkbox",
+                  id: "issue-1",
+                  name: "issue",
+                  form: "assign-issues",
+                  value: "eyJzYmkiOiIxIn0",
+                  label: "Select SBI 1",
+                },
+                {
+                  component: "container",
+                  items: [
+                    { component: "url", text: "SBI 1", href: issue },
+                    { component: "hint", text: "2 applications, £100" },
+                  ],
+                },
+                { component: "status", text: "Not started", colour: "blue" },
+              ],
             ],
-          ],
-        },
+          },
+        ],
       },
     });
 
@@ -117,44 +126,72 @@ describe("cleanTheListRoutes", () => {
     findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
-        pageType: "issue",
         title: "SBI 1",
         navigation,
         backLink: { href: page, text: "Back to clean the list" },
-        heading: "SBI 1",
-        status: { component: "status", text: "Not started", colour: "blue" },
-        name: "Elmwood Land Co",
-        assignedTo: "Not assigned",
-        notice: null,
-        table: {
-          component: "table",
-          head: [{ text: "Case ID" }, { text: "Items" }],
-          rows: [
-            [
-              { component: "url", text: "WM-1", href: "/cases/abc" },
+        errorList: [],
+        components: [
+          {
+            component: "heading",
+            level: 1,
+            size: "l",
+            items: [
+              { component: "text", text: "SBI 1:" },
+              { component: "status", text: "Not started", colour: "blue" },
+            ],
+          },
+          { component: "paragraph", text: "Elmwood Land Co" },
+          {
+            component: "table",
+            head: [{ text: "Case ID" }, { text: "Items" }],
+            rows: [
+              [
+                { component: "url", text: "WM-1", href: "/cases/abc" },
+                {
+                  component: "container",
+                  items: [
+                    {
+                      component: "paragraph",
+                      classes: "govuk-body govuk-!-margin-bottom-1",
+                      items: [
+                        {
+                          component: "text",
+                          text: "Reservoir: ",
+                          classes: "govuk-!-font-weight-bold",
+                        },
+                        { component: "text", text: "Lined" },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            ],
+          },
+          {
+            component: "form",
+            formAction: issue,
+            hiddenFields: [{ name: "version", value: "2" }],
+            components: [
               {
                 component: "container",
+                classes: "govuk-button-group",
                 items: [
                   {
-                    component: "paragraph",
-                    classes: "govuk-body govuk-!-margin-bottom-1",
-                    items: [
-                      {
-                        component: "text",
-                        text: "Reservoir: ",
-                        classes: "govuk-!-font-weight-bold",
-                      },
-                      { component: "text", text: "Lined" },
-                    ],
+                    component: "button",
+                    text: "Set to In progress",
+                    name: "command",
+                    value: "start",
+                  },
+                  {
+                    component: "button",
+                    text: "Contact customer",
+                    href: `${issue}/contact`,
+                    classes: "govuk-button--secondary",
                   },
                 ],
               },
             ],
-          ],
-        },
-        version: 2,
-        actions: [
-          { form: issue, command: "start", text: "Set to In progress" },
+          },
         ],
       },
     });
@@ -164,10 +201,14 @@ describe("cleanTheListRoutes", () => {
     const $ = load(result);
     expect(text($, "h1")).toBe("SBI 1: Not started");
     expect(text($, "tbody td:nth-child(2)")).toBe("Reservoir: Lined");
-    expect($("form button").attr("formaction")).toBe(issue);
+    expect($("a.govuk-back-link").attr("href")).toBe(page);
+    expect($("form").attr("action")).toBe(issue);
     expect($("form button").attr("name")).toBe("command");
     expect($("form button").val()).toBe("start");
     expect($("input[name=version]").val()).toBe("2");
+    expect($("a.govuk-button--secondary").attr("href")).toBe(
+      `${issue}/contact`,
+    );
   });
 
   it("redirects where the backend says after a change", async () => {
@@ -205,12 +246,10 @@ describe("cleanTheListRoutes", () => {
     findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
-        pageType: "clean-the-list",
         title: "Clean the list",
         navigation,
-        progress: "1 of 1 issues resolved.",
-        table: { component: "table", head: [], rows: [] },
-        emptyText: "None",
+        errorList: [],
+        components: [{ component: "paragraph", text: "None" }],
       },
     });
 
@@ -249,26 +288,40 @@ describe("cleanTheListRoutes", () => {
       page: {
         header: { navItems: [] },
         data: {
-          pageType: "issue-contact",
           title: "Contact customer",
           backLink: { href: issue, text: "Back" },
-          caption: "SBI 1: Elmwood Land Co",
-          steps: ["Write to the customer."],
-          form: { action: `${issue}/contact`, version: 1 },
-          crmId: {
-            id: "crmId",
-            name: "crmId",
-            label: { text: "CRM ID" },
-            errorMessage: { text: "Enter the CRM ID" },
-          },
-          note: {
-            id: "note",
-            name: "note",
-            label: { text: "Note (optional)" },
-          },
-          submitText: "Confirm",
-          cancel: { href: issue, text: "Cancel and return" },
           errorList: [{ text: "Enter the CRM ID", href: "#crmId" }],
+          components: [
+            {
+              component: "text",
+              text: "SBI 1: Elmwood Land Co",
+              classes: "govuk-caption-l",
+            },
+            { component: "heading", size: "l", text: "Contact customer" },
+            {
+              component: "form",
+              formAction: `${issue}/contact`,
+              hiddenFields: [{ name: "version", value: "1" }],
+              components: [
+                {
+                  component: "text-input",
+                  id: "crmId",
+                  name: "crmId",
+                  label: { text: "CRM ID" },
+                  value: "",
+                  errorMessage: { text: "Enter the CRM ID" },
+                },
+                {
+                  component: "textarea",
+                  id: "note",
+                  name: "note",
+                  label: { text: "Note (optional)" },
+                  value: "Kept",
+                },
+                { component: "button", text: "Confirm" },
+              ],
+            },
+          ],
         },
       },
     });
@@ -284,6 +337,67 @@ describe("cleanTheListRoutes", () => {
     const $ = load(result);
     expect(text($, ".govuk-error-summary")).toContain("Enter the CRM ID");
     expect($("#crmId-error").length).toBe(1);
+    expect($("textarea#note").val()).toBe("Kept");
+    expect($(".govuk-grid-column-two-thirds form").length).toBe(1);
+  });
+
+  it("marks the caseworker select for the autocomplete", async () => {
+    findPageUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        title: "Assign issue",
+        errorList: [],
+        components: [
+          {
+            component: "form",
+            formAction: `${page}/assign`,
+            hiddenFields: [{ name: "issue", value: "eyJzYmkiOiIxIn0" }],
+            components: [
+              {
+                component: "select",
+                id: "assignee",
+                name: "assignee",
+                label: { text: "Caseworker" },
+                autocomplete: true,
+                items: [
+                  { value: "", text: "" },
+                  { value: "u1", text: "Alex Morgan" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const { result } = await server.inject({
+      method: "GET",
+      url: `${page}/assign?issue=eyJzYmkiOiIxIn0`,
+      auth,
+    });
+
+    const $ = load(result);
+    expect($("select#assignee").attr("data-module")).toBe("app-autocomplete");
+    expect($("input[name=issue]").val()).toBe("eyJzYmkiOiIxIn0");
+  });
+
+  it("refuses a page with a component it does not render", async () => {
+    findPageUseCase.mockResolvedValue({
+      header: { navItems: [] },
+      data: {
+        title: "Odd",
+        errorList: [],
+        components: [{ component: "script", text: "alert(1)" }],
+      },
+    });
+
+    const { statusCode } = await server.inject({
+      method: "GET",
+      url: page,
+      auth,
+    });
+
+    expect(statusCode).toBe(502);
   });
 
   it("follows the backend back to the issue when a form no longer applies", async () => {

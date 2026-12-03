@@ -1,0 +1,24 @@
+{#
+  A GOV.UK select. With `autocomplete`, the client script turns it into an
+  accessible autocomplete; without JavaScript it stays a select.
+#}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% macro defraSelect(params) %}
+  {%- set attributes = params.attributes or {} %}
+  {%- if params.autocomplete %}
+    {%- set attributes = { "data-module": "app-autocomplete" } %}
+  {%- endif %}
+  {{
+    govukSelect({
+      id: params.id,
+      name: params.name,
+      label: params.label,
+      hint: params.hint,
+      items: params.items,
+      errorMessage: params.errorMessage,
+      classes: params.classes,
+      attributes: attributes
+    })
+  }}
+{% endmacro %}

@@ -19,5 +19,10 @@
     {% if classes %}class="{{ classes }}"{% endif %}
   >
     {{ text | escape }}
+    {%- if urlParams.visuallyHiddenText -%}
+      <span class="govuk-visually-hidden"
+        >{{ urlParams.visuallyHiddenText | escape }}</span
+      >
+    {%- endif %}
   </a>
 {% endmacro %}

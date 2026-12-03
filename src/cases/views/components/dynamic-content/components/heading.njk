@@ -1,8 +1,13 @@
-{% macro defraHeading(params) %}
+{#
+  `size` picks the GOV.UK heading size independently of the level, and
+  `items` renders components (text and a status tag, say) in the heading.
+#}
+{% macro defraHeading(params, renderDefraComponent) %}
   {%- set text = params.text or '' %}
   {%- set level = (params.level | int) or 1 %}
   {%- set classes = params.classes or '' %}
   {%- set id = params.id or '' %}
+  {%- set items = params.items or [] %}
 
   {%- if level < 1 or level > 6 %}{% set level = 1 %}{% endif %}
 
@@ -15,7 +20,15 @@
     "govuk-heading-s"
   ] %}
 
-  <h{{ level }} class="{{ defaultClasses[level-1] }} {% if classes %} {{ classes }}{% endif %}">
+  {%- set sizeClass = "govuk-heading-" + params.size if params.size else defaultClasses[level-1] %}
+
+  {% if items.length and renderDefraComponent %}
+  <h{{ level }} class="{{ sizeClass }} {% if classes %} {{ classes }}{% endif %}">
+    {% for item in items %}{{ renderDefraComponent(item) }} {% endfor %}
+  </h{{ level }}>
+  {% else %}
+  <h{{ level }} class="{{ sizeClass }} {% if classes %} {{ classes }}{% endif %}">
     {{ text | escape }}
   </h{{ level }}>
+  {% endif %}
 {% endmacro %}

@@ -14,6 +14,20 @@
 {% from "./line-break.njk" import defraLineBreak %}
 {% from "./warning-text.njk" import defraWarningText %}
 {% from "./alert.njk" import defraAlert %}
+{# Copied from farming-grants-agreements-ui (e171ffc). #}
+{% from "./form.njk" import defraForm %}
+{% from "./button.njk" import defraButton %}
+{% from "./checkboxes.njk" import defraCheckboxes %}
+{% from "./panel.njk" import defraPanel %}
+{% from "./notification-banner.njk" import defraNotificationBanner %}
+{% from "./grid-row.njk" import defraGridRow %}
+{% from "./grid-column.njk" import defraGridColumn %}
+{% from "./description-list.njk" import defraDescriptionList %}
+{# Form fields. #}
+{% from "./text-input.njk" import defraTextInput %}
+{% from "./textarea.njk" import defraTextarea %}
+{% from "./select.njk" import defraSelect %}
+{% from "./inset-text.njk" import defraInsetText %}
 
 {% macro renderDefraComponent(params) %}
   {%- set component = params.component or 'text' %}
@@ -50,7 +64,7 @@
   {% elif component == "status" %}
     {{ defraStatus(params) }}
   {% elif component == "heading" %}
-    {{ defraHeading(params) }}
+    {{ defraHeading(params, renderDefraComponent) }}
   {% elif component == "summary-list" %}
     {{ defraSummaryList(params, renderDefraComponent) }}
   {% elif component == "unordered-list" %}
@@ -71,5 +85,29 @@
     {{ defraWarningText(params) }}
   {% elif component == "alert" %}
     {{ defraAlert(params) }}
+  {% elif component == "form" %}
+    {{ defraForm(params, renderDefraComponent) }}
+  {% elif component == "button" %}
+    {{ defraButton(params) }}
+  {% elif component == "checkboxes" %}
+    {{ defraCheckboxes(params) }}
+  {% elif component == "panel" %}
+    {{ defraPanel(params, renderDefraComponent) }}
+  {% elif component == "notification-banner" %}
+    {{ defraNotificationBanner(params, renderDefraComponent) }}
+  {% elif component == "grid-row" %}
+    {{ defraGridRow(params, renderDefraComponent) }}
+  {% elif component == "grid-column" %}
+    {{ defraGridColumn(params, renderDefraComponent) }}
+  {% elif component == "description-list" %}
+    {{ defraDescriptionList(params) }}
+  {% elif component == "text-input" %}
+    {{ defraTextInput(params) }}
+  {% elif component == "textarea" %}
+    {{ defraTextarea(params) }}
+  {% elif component == "select" %}
+    {{ defraSelect(params) }}
+  {% elif component == "inset-text" %}
+    {{ defraInsetText(params) }}
   {% endif %}
 {% endmacro %}

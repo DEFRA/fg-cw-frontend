@@ -20,7 +20,7 @@ const authContext = (request) => ({
 const render = (h, request, result, status = 200) =>
   h
     .view(
-      cleanTheListTemplate(result),
+      cleanTheListTemplate,
       createCleanTheListViewModel({ page: result, request }),
     )
     .code(status);

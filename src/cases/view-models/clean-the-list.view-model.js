@@ -1,23 +1,18 @@
-import Boom from "@hapi/boom";
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
+import { validateComponents } from "../views/components/dynamic-content/validate-components.js";
 
-const templates = {
-  "clean-the-list": "pages/clean-the-list/summary",
-  issue: "pages/clean-the-list/issue",
-  "issue-contact": "pages/clean-the-list/contact",
-  "issue-resolve": "pages/clean-the-list/resolve",
-  "assign-issues": "pages/clean-the-list/assign",
+// Every Clean the list page is a list of components from the backend, so
+// one template renders them all. The components are checked against the
+// allow-list before rendering: an unknown component, raw HTML or an event
+// handler attribute fails the page rather than reaching the browser.
+export const cleanTheListTemplate = "pages/configured-page";
+
+export const createCleanTheListViewModel = ({ page, request }) => {
+  validateComponents(page.data.components, request.logger);
+  return {
+    pageTitle: page.data.title,
+    header: createHeaderViewModel({ page, request }),
+    errorList: page.data.errorList,
+    data: page.data,
+  };
 };
-
-export const cleanTheListTemplate = (page) => {
-  const template = templates[page.data.pageType];
-  if (!template) throw Boom.notFound("Unknown Clean the list page");
-  return template;
-};
-
-export const createCleanTheListViewModel = ({ page, request }) => ({
-  pageTitle: page.data.title,
-  header: createHeaderViewModel({ page, request }),
-  errorList: page.data.errorList,
-  data: page.data,
-});

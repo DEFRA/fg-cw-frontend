@@ -1,0 +1,40 @@
+{#
+  Every configured page, rendered from the components the backend sends.
+  A page with navigation sits in the case list's tabs, full width, like
+  the case list beside it; any other page is a two-thirds column. Forms,
+  fields and their errors are components too, and the layout shows the
+  error summary, so one template serves pages and forms alike.
+#}
+{% extends '../layouts/case-layout.njk' %}
+{% from "case-list-tabs/macro.njk" import caseListTabs %}
+{% from "dynamic-content/macro.njk" import dynamicContent %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% block contentMain %}
+  {% if data.navigation %}
+    <div class="app-case-list-page">
+      {{ caseListTabs(data.navigation) }}
+      <div class="govuk-tabs__panel">
+        {% if data.backLink %}
+          {{
+            govukBackLink({
+              text: data.backLink.text,
+              href: data.backLink.href,
+              classes: "govuk-!-margin-top-0"
+            })
+          }}
+        {% endif %}
+        {{ dynamicContent(data.components) }}
+      </div>
+    </div>
+  {% else %}
+    {% if data.backLink %}
+      {{ govukBackLink({ text: data.backLink.text, href: data.backLink.href }) }}
+    {% endif %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        {{ dynamicContent(data.components) }}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
