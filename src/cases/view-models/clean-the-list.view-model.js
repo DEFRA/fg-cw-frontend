@@ -5,7 +5,7 @@ const templates = {
   "clean-the-list": "pages/clean-the-list/summary",
   issue: "pages/clean-the-list/issue",
   "issue-contact": "pages/clean-the-list/contact",
-  "issue-complete": "pages/clean-the-list/complete",
+  "issue-resolve": "pages/clean-the-list/resolve",
   "assign-issues": "pages/clean-the-list/assign",
 };
 

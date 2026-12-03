@@ -38,7 +38,7 @@
       {# The backend's platform table component, as on the summary. #}
       {{ dynamicContent([data.table]) }}
 
-      {# A form action (start, re-open) stands alone; the others are links. #}
+      {# A form action (start) stands alone; the others are links. #}
       {% set first = data.actions[0] %}
       {% if first and first.form %}
         <form method="POST" action="{{ first.form }}" novalidate>

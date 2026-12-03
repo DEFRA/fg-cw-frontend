@@ -47,7 +47,7 @@ describe("cleanTheListRoutes", () => {
         title: "Clean the list",
         navigation,
         intro: "Where SBIs have more than one application...",
-        progress: "0 of 1 issues completed.",
+        progress: "0 of 1 issues resolved.",
         assign: { action: `${page}/assign`, buttonText: "Reassign issues" },
         table: {
           component: "table",
@@ -219,7 +219,7 @@ describe("cleanTheListRoutes", () => {
 
     const { statusCode, headers } = await server.inject({
       method: "GET",
-      url: `${issue}/complete`,
+      url: `${issue}/resolve`,
       auth,
     });
 
