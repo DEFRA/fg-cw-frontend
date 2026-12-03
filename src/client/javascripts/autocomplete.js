@@ -9,6 +9,9 @@ export const enhanceAutocompletes = (root = document) => {
     accessibleAutocomplete.enhanceSelectElement({
       selectElement,
       showAllValues: true,
+      ...(selectElement.dataset.placeholder && {
+        placeholder: selectElement.dataset.placeholder,
+      }),
       // Keep a choice made before a refused submit; otherwise start empty.
       ...(!selectElement.value && { defaultValue: "" }),
     });

@@ -53,7 +53,7 @@ describe("cleanTheListRoutes", () => {
     await server.stop();
   });
 
-  it("renders the issues the backend resolved, with bulk reassign", async () => {
+  it("renders the list the backend sends, with bulk reassign", async () => {
     findPageUseCase.mockResolvedValue({
       header: { navItems: [] },
       data: {
@@ -62,7 +62,7 @@ describe("cleanTheListRoutes", () => {
         errorList: [],
         components: [
           { component: "heading", level: 1, size: "l", text: "Clean the list" },
-          { component: "paragraph", text: "0 of 1 issues resolved." },
+          { component: "paragraph", text: "0 of 1 issues completed." },
           {
             component: "form",
             id: "assign-issues",
@@ -234,13 +234,15 @@ describe("cleanTheListRoutes", () => {
     );
   });
 
-  it("shows the backend's success message once after a redirect", async () => {
+  // Clean the list sends no success messages (as in the prototype), but a
+  // configured page that does gets one flash after its redirect.
+  it("shows a success message the backend sends once after a redirect", async () => {
     submitPageUseCase.mockResolvedValue({
       redirect: page,
       notification: {
         variant: "success",
-        title: "Issue resolved",
-        text: "SBI 1 has been resolved",
+        title: "Issue completed",
+        text: "SBI 1 has been completed",
       },
     });
     findPageUseCase.mockResolvedValue({
@@ -255,7 +257,7 @@ describe("cleanTheListRoutes", () => {
 
     const posted = await server.inject({
       method: "POST",
-      url: `${issue}/resolve`,
+      url: `${issue}/complete`,
       payload: { version: "1" },
       auth,
     });
@@ -277,7 +279,7 @@ describe("cleanTheListRoutes", () => {
 
     expect(posted.headers.location).toBe(page);
     expect(text(load(first.result), ".govuk-notification-banner")).toContain(
-      "SBI 1 has been resolved",
+      "SBI 1 has been completed",
     );
     expect(load(again.result)(".govuk-notification-banner").length).toBe(0);
   });
@@ -359,6 +361,7 @@ describe("cleanTheListRoutes", () => {
                 name: "assignee",
                 label: { text: "Caseworker" },
                 autocomplete: true,
+                placeholder: "Start typing a caseworker name",
                 items: [
                   { value: "", text: "" },
                   { value: "u1", text: "Alex Morgan" },
@@ -378,6 +381,9 @@ describe("cleanTheListRoutes", () => {
 
     const $ = load(result);
     expect($("select#assignee").attr("data-module")).toBe("app-autocomplete");
+    expect($("select#assignee").attr("data-placeholder")).toBe(
+      "Start typing a caseworker name",
+    );
     expect($("input[name=issue]").val()).toBe("eyJzYmkiOiIxIn0");
   });
 
@@ -436,7 +442,7 @@ describe("cleanTheListRoutes", () => {
 
     const { statusCode, headers } = await server.inject({
       method: "GET",
-      url: `${issue}/resolve`,
+      url: `${issue}/complete`,
       auth,
     });
 
