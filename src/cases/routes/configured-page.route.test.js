@@ -7,10 +7,10 @@ import { flashContext } from "../../server/plugins/flash-context.js";
 import {
   findPageUseCase,
   submitPageUseCase,
-} from "../use-cases/clean-the-list.use-case.js";
-import { cleanTheListRoutes } from "./clean-the-list.route.js";
+} from "../use-cases/configured-page.use-case.js";
+import { configuredPageRoutes } from "./configured-page.route.js";
 
-vi.mock("../use-cases/clean-the-list.use-case.js");
+vi.mock("../use-cases/configured-page.use-case.js");
 vi.mock("../../common/view-models/header.view-model.js");
 
 const page = "/case-types/water-management/pages/clean-the-list";
@@ -25,12 +25,12 @@ const navigation = {
 };
 const text = ($, selector) => $(selector).text().replace(/\s+/g, " ").trim();
 
-describe("cleanTheListRoutes", () => {
+describe("configuredPageRoutes", () => {
   let server;
 
   beforeAll(async () => {
     server = hapi.server();
-    server.route(cleanTheListRoutes);
+    server.route(configuredPageRoutes);
     await server.register([
       nunjucks,
       flashContext,
@@ -234,7 +234,7 @@ describe("cleanTheListRoutes", () => {
     );
   });
 
-  // Clean the list sends no success messages (as in the prototype), but a
+  // A dedupe page sends no success messages (as in the prototype), but a
   // configured page that does gets one flash after its redirect.
   it("shows a success message the backend sends once after a redirect", async () => {
     submitPageUseCase.mockResolvedValue({

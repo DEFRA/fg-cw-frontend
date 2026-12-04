@@ -2,11 +2,11 @@ import { setFlashNotification } from "../../common/helpers/flash-helpers.js";
 import {
   findPageUseCase,
   submitPageUseCase,
-} from "../use-cases/clean-the-list.use-case.js";
+} from "../use-cases/configured-page.use-case.js";
 import {
-  cleanTheListTemplate,
-  createCleanTheListViewModel,
-} from "../view-models/clean-the-list.view-model.js";
+  configuredPageTemplate,
+  createConfiguredPageViewModel,
+} from "../view-models/configured-page.view-model.js";
 
 // The tab and every page configured below it. The backend owns which pages
 // exist; this only passes their path through.
@@ -20,8 +20,8 @@ const authContext = (request) => ({
 const render = (h, request, result, status = 200) =>
   h
     .view(
-      cleanTheListTemplate,
-      createCleanTheListViewModel({ page: result, request }),
+      configuredPageTemplate,
+      createConfiguredPageViewModel({ page: result, request }),
     )
     .code(status);
 
@@ -68,7 +68,7 @@ const view = async (request, h) =>
     ),
   );
 
-export const cleanTheListRoutes = [
+export const configuredPageRoutes = [
   { method: "GET", path: page, handler: view },
   { method: "GET", path: `${page}/{path*}`, handler: view },
   {

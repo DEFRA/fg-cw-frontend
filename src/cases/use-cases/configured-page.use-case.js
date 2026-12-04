@@ -2,9 +2,9 @@ import {
   findCaseTypeNavigation,
   findPage,
   submitPage,
-} from "../repositories/clean-the-list.repository.js";
+} from "../repositories/configured-page.repository.js";
 
-// Clean the list is a backend for frontend: these pass the page's path and
+// Configured pages are a backend for frontend: these pass the page's path and
 // form values through unchanged and return the backend's page model. Which
 // pages exist, and what each does, is the backend's configuration.
 

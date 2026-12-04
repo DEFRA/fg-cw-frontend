@@ -1,6 +1,6 @@
 import { getFlashValue } from "../../common/helpers/flash-helpers.js";
 import { logger } from "../../common/logger.js";
-import { findCaseTypeNavigationUseCase } from "../use-cases/clean-the-list.use-case.js";
+import { findCaseTypeNavigationUseCase } from "../use-cases/configured-page.use-case.js";
 import { findCasesByTypeUseCase } from "../use-cases/find-cases-by-type.use-case.js";
 import { createCaseListByTypeViewModel } from "../view-models/case-list-by-type.view-model.js";
 

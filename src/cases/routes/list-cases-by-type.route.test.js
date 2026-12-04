@@ -11,12 +11,12 @@ import {
   vi,
 } from "vitest";
 import { nunjucks } from "../../common/nunjucks/nunjucks.js";
-import { findCaseTypeNavigationUseCase } from "../use-cases/clean-the-list.use-case.js";
+import { findCaseTypeNavigationUseCase } from "../use-cases/configured-page.use-case.js";
 import { findCasesByTypeUseCase } from "../use-cases/find-cases-by-type.use-case.js";
 import { listCasesByTypeRoute } from "./list-cases-by-type.route.js";
 
 vi.mock("../use-cases/find-cases-by-type.use-case.js");
-vi.mock("../use-cases/clean-the-list.use-case.js");
+vi.mock("../use-cases/configured-page.use-case.js");
 vi.mock("../../common/view-models/header.view-model.js");
 
 const createMockPage = (cases, pagination = {}) => ({
@@ -64,7 +64,7 @@ describe("listCasesByTypeRoute", () => {
     });
   });
 
-  it("shows a Clean the list tab beside the cases when the backend offers one", async () => {
+  it("shows a configured page's tab beside the cases when the backend offers one", async () => {
     flashAssignedCaseId = undefined;
     findCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
     findCaseTypeNavigationUseCase.mockResolvedValue({
