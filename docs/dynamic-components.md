@@ -240,6 +240,8 @@ For 'NONE' theme, renders plain text without tag wrapper.
 - `target` (optional): Defaults to `"_self"` (same tab/window). Set to `"_blank"` for a new tab/window.
 - `rel` (optional): Defaults to `"noopener noreferrer"` when `target` is `"_blank"`. Provide your own value (or `""`) to override/omit it; otherwise omitted.
 - `classes` (optional): Additional CSS classes. No default classes are added—include `govuk-link` yourself if you want the GOV.UK link style.
+- `download` (optional): `true` adds the `download` attribute, for a link to a file.
+- `icon` (optional): `"csv"` shows a CSV file icon before the text (hidden from screen readers).
 
 **Examples**:
 
@@ -1164,6 +1166,43 @@ When `$.tags` is `["organic", "upland", "woodland"]`, this creates 3 paragraph c
   "variant": "error",
   "title": "Upload failed",
   "text": "The file could not be uploaded. Please try again."
+}
+```
+
+---
+
+### 17. Comparison Table Component
+
+**Purpose**: Several applications side by side (Clean the list's Compare page). One column per application, rows grouped under section headings, labelled in a sticky first column. The page scrolls sideways.
+
+The backend resolves it before sending it, so every value is already text.
+
+**Parameters**:
+
+- `caption` (optional): Visually hidden table caption
+- `columns` (required): One `{ "text" }` heading per application
+- `emptyValue` (optional): Shown for a missing answer (`null`)
+- `sections` (required): Each with a `title` and `rows`; each row has a `label` and `values`, one per column. A value is text, `null`, or a list shown one item per line.
+
+**Example**:
+
+```
+{
+  "component": "comparison-table",
+  "caption": "Applications for SBI 244666513, one column for each case ID",
+  "emptyValue": "Not asked",
+  "columns": [{ "text": "Case WM-300241" }, { "text": "Case WM-300242" }],
+  "sections": [
+    {
+      "title": "Water source",
+      "rows": [
+        {
+          "label": "Where the water will come from",
+          "values": [["River abstraction"], null]
+        }
+      ]
+    }
+  ]
 }
 ```
 

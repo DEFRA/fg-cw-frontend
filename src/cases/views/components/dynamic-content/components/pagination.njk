@@ -1,0 +1,12 @@
+{# GOV.UK pagination. Takes govukPagination's own parameters. #}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+
+{% macro defraPagination(params) %}
+  {{
+    govukPagination({
+      previous: params.previous,
+      next: params.next,
+      items: params.items
+    })
+  }}
+{% endmacro %}

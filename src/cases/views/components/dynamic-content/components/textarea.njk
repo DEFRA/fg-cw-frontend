@@ -1,0 +1,6 @@
+{# A GOV.UK textarea. Takes govukTextarea's own parameters. #}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% macro defraTextarea(params) %}
+  {{ govukTextarea(params) }}
+{% endmacro %}

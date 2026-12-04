@@ -1,0 +1,64 @@
+{#
+  Applications side by side (FGP-1683): one column per application, rows
+  grouped under section headings and labelled in a sticky first column. A
+  missing answer (null) shows `emptyValue`; a list shows each item on its
+  own line. The page scrolls sideways, as in prototype V1.2.
+#}
+{% macro defraComparisonTable(params) %}
+  {%- set columns = params.columns or [] %}
+  <table class="app-compare">
+    {% if params.caption %}
+      <caption class="govuk-visually-hidden">
+        {{ params.caption | escape }}
+      </caption>
+    {% endif %}
+    <thead>
+      <tr>
+        <th scope="col" class="app-compare__label">
+          <span class="govuk-visually-hidden">Row label</span>
+        </th>
+        {% for column in columns %}
+          <th scope="col" class="app-compare__case">
+            <span class="govuk-heading-m govuk-!-margin-bottom-0"
+              >{{ column.text | escape }}</span
+            >
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    {% for section in params.sections or [] %}
+      <tbody>
+        <tr class="app-compare__section">
+          <th scope="colgroup" class="app-compare__label">
+            {{ section.title | escape }}
+          </th>
+          {% for column in columns %}
+            <td class="app-compare__case" aria-hidden="true"></td>
+          {% endfor %}
+        </tr>
+        {% for row in section.rows %}
+          <tr>
+            <th scope="row" class="app-compare__label">
+              {{ row.label | escape }}
+            </th>
+            {% for value in row["values"] %}
+              <td class="app-compare__case">
+                {%- if value === none or value is undefined -%}
+                  <span class="app-compare__none"
+                    >{{ params.emptyValue | escape }}</span
+                  >
+                {%- elif value is string or value is number -%}
+                  {{ value | escape }}
+                {%- else -%}
+                  {%- for item in value -%}
+                    {{ item | escape }}{% if not loop.last %}<br />{% endif %}
+                  {%- endfor -%}
+                {%- endif -%}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    {% endfor %}
+  </table>
+{% endmacro %}

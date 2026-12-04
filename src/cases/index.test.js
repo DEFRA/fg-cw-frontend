@@ -89,6 +89,10 @@ describe("cases", () => {
       },
       {
         method: "get",
+        path: "/case-types/{caseType}/pages/{pageKey}",
+      },
+      {
+        method: "get",
         path: "/cases/{caseId}/components/edit",
       },
       {
@@ -98,6 +102,10 @@ describe("cases", () => {
       {
         method: "get",
         path: "/cases/{caseId}/agreement/{agreementRef}",
+      },
+      {
+        method: "get",
+        path: "/case-types/{caseType}/pages/{pageKey}/{path*}",
       },
       {
         method: "get",
@@ -130,6 +138,10 @@ describe("cases", () => {
       {
         method: "post",
         path: "/cases/{caseId}/stage/outcome",
+      },
+      {
+        method: "post",
+        path: "/case-types/{caseType}/pages/{pageKey}/{path*}",
       },
       {
         method: "post",

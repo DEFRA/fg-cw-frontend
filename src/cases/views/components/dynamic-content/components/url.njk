@@ -17,7 +17,53 @@
     {% if target %}target="{{ target }}"{% endif %}
     {% if rel %}rel="{{ rel }}"{% endif %}
     {% if classes %}class="{{ classes }}"{% endif %}
+    {% if urlParams.download %}download{% endif %}
   >
+    {%- if urlParams.icon == "csv" -%}
+      {#- The prototype's CSV file icon. -#}
+      <svg
+        class="app-link-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="20"
+        viewBox="0 0 16 20"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M1 1h9l5 5v13H1z"
+          fill="#fff"
+          stroke="currentColor"
+          stroke-width="1.95"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M10 1v5h5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.95"
+          stroke-linejoin="round"
+        />
+        <text
+          x="8"
+          y="16"
+          text-anchor="middle"
+          font-family="Arial, sans-serif"
+          font-size="5.5"
+          font-weight="700"
+          fill="currentColor"
+          stroke="currentColor"
+          stroke-width="0.4"
+        >
+          CSV
+        </text>
+      </svg>
+    {%- endif %}
     {{ text | escape }}
+    {%- if urlParams.visuallyHiddenText -%}
+      <span class="govuk-visually-hidden"
+        >{{ urlParams.visuallyHiddenText | escape }}</span
+      >
+    {%- endif %}
   </a>
 {% endmacro %}

@@ -1,0 +1,21 @@
+{#
+  Copied from farming-grants-agreements-ui (e171ffc). Changed: name, value
+  and type, so one form can offer several commands and the pressed button
+  says which, and attributes for formaction or form.
+#}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% macro defraButton(params) %}
+  {{
+    govukButton({
+      text: params.text,
+      href: params.href,
+      classes: params.classes,
+      name: params.name,
+      value: params.value,
+      type: params.type,
+      attributes: params.attributes,
+      preventDoubleClick: true if not params.href else undefined
+    })
+  }}
+{% endmacro %}

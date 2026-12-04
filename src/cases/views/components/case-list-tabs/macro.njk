@@ -1,0 +1,34 @@
+{#
+  Tabs above a case type's case list. Each tab is a link to its own page,
+  so a tab keeps its place in the URL and a page such as an issue can show
+  which list it belongs to. Content goes in a govuk-tabs__panel after it.
+#}
+{% macro caseListTabs(navigation) %}
+  {% if navigation and navigation.items.length > 1 %}
+    <nav
+      class="govuk-tabs app-case-list-tabs govuk-!-margin-bottom-0"
+      aria-label="{{ navigation.label }}"
+    >
+      <ul class="govuk-tabs__list">
+        {% for item in navigation.items %}
+          {% set itemClass = "govuk-tabs__list-item govuk-tabs__list-item--selected" if item.current else "govuk-tabs__list-item" %}
+          <li class="{{ itemClass }}">
+            <a
+              class="govuk-tabs__tab"
+              href="{{ item.href }}"
+              {% if item.current %}aria-current="page"{% endif %}
+              >{{ item.text }}{% if item.badge %}
+                <span class="moj-badge moj-badge--red"
+                  ><span class="govuk-visually-hidden"
+                    >{{ item.badge.label }}</span
+                  >
+                  {{ item.badge.text }}</span
+                >
+              {% endif %}</a
+            >
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}

@@ -3,6 +3,7 @@
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "components/case-tabs/macro.njk" import caseTabs %}
+{% from "case-list-tabs/macro.njk" import caseListTabs %}
 {% from "checkbox/macro.njk" import checkbox %}
 {% from "notification-banner/macro.njk" import notificationBanner %}
 
@@ -58,6 +59,19 @@
         </form>
         {% if data.emptyMessage and not data.searchValue %}
           <p class="govuk-body">{{ data.emptyMessage }}</p>
+        {% elif data.navigation and data.navigation.items.length > 1 %}
+          {{ caseListTabs(data.navigation) }}
+          <div class="govuk-tabs__panel">
+            {% for tab in data.tabItems %}
+              {{
+                caseTabs({
+                  data: tab.data,
+                  pagination: data.pagination,
+                  searchValue: data.searchValue
+                })
+              }}
+            {% endfor %}
+          </div>
         {% else %}
           {% set tabItems = [] %}
           {% for tab in data.tabItems %}

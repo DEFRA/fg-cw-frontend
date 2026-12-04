@@ -1,0 +1,6 @@
+{# A GOV.UK text input. Takes govukInput's own parameters. #}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% macro defraTextInput(params) %}
+  {{ govukInput(params) }}
+{% endmacro %}

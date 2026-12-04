@@ -1,0 +1,30 @@
+{#
+  A GOV.UK select. With `autocomplete`, the client script turns it into an
+  accessible autocomplete, showing `placeholder` in its empty input;
+  without JavaScript it stays a select.
+#}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% macro defraSelect(params) %}
+  {%- set attributes = params.attributes or {} %}
+  {%- if params.autocomplete %}
+    {%-
+      set attributes = {
+        "data-module": "app-autocomplete",
+        "data-placeholder": params.placeholder or ""
+      }
+    %}
+  {%- endif %}
+  {{
+    govukSelect({
+      id: params.id,
+      name: params.name,
+      label: params.label,
+      hint: params.hint,
+      items: params.items,
+      errorMessage: params.errorMessage,
+      classes: params.classes,
+      attributes: attributes
+    })
+  }}
+{% endmacro %}

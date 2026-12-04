@@ -5,6 +5,7 @@ export const createCaseListByTypeViewModel = ({
   request,
   caseType,
   assignedCaseId,
+  navigation = null,
 }) => {
   const base = createCaseListViewModel({ page, request, assignedCaseId });
 
@@ -19,6 +20,7 @@ export const createCaseListByTypeViewModel = ({
     breadcrumbs: base.breadcrumbs,
     data: {
       formAction,
+      navigation,
       assignedUserSuccessMessage: base.data.assignedUserSuccessMessage,
       pagination: base.data.pagination,
       searchValue: base.data.searchValue,
