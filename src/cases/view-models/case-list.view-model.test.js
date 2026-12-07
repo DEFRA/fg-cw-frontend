@@ -168,7 +168,7 @@ describe("case-list.model", () => {
       },
     ];
 
-    it("creates complete view model with tabItems structure", () => {
+    it("creates complete view model for the selected view", () => {
       const result = createCaseListViewModel({
         page: createMockPage(mockCases),
         request: mockRequest,
@@ -179,103 +179,98 @@ describe("case-list.model", () => {
         pageHeading: "Cases",
         breadcrumbs: [],
         data: {
-          tabItems: [
-            {
-              label: "All cases (2)",
-              id: "all-cases",
-              data: {
-                head: [
-                  { text: "Select" },
-                  { html: expect.stringContaining("Linked cases") },
-                  {
-                    html: expect.stringContaining("Type"),
-                    attributes: { "aria-sort": "none" },
-                  },
-                  {
-                    html: expect.stringContaining("ID"),
-                    attributes: { "aria-sort": "none" },
-                  },
-                  {
-                    text: "Business",
-                    attributes: { "aria-sort": "none" },
-                  },
-                  {
-                    text: "SBI",
-                    attributes: { "aria-sort": "none" },
-                  },
-                  {
-                    html: expect.stringContaining("Submitted"),
-                    attributes: { "aria-sort": "none" },
-                  },
-                  {
-                    text: "Status",
-                    attributes: { "aria-sort": "none" },
-                  },
-                  {
-                    text: "Assignee",
-                    attributes: { "aria-sort": "none" },
-                  },
-                ],
-                rows: [
-                  {
-                    _id: "case-1",
-                    select: { value: "case-1" },
-                    id: {
-                      href: "/cases/case-1",
-                      text: "CASE-REF-001",
-                    },
-                    linked: {
-                      html: expect.stringContaining("Linked case"),
-                    },
-                    caseType: { text: "wmp" },
-                    business: { text: "[business name]" },
-                    sbi: { text: "123456789" },
-                    submitted: {
-                      text: "10 Mar 2021",
-                    },
-                    status: {
-                      text: "New",
-                      theme: "INFO",
-                    },
-                    assignee: { text: "John Doe" },
-                  },
-                  {
-                    _id: "case-2",
-                    select: { value: "case-2" },
-                    linked: {
-                      html: expect.stringContaining("Case not linked"),
-                    },
-                    caseType: { text: "frps-private-beta" },
-                    id: {
-                      href: "/cases/case-2",
-                      text: "CASE-REF-002",
-                    },
-                    business: { text: "[business name]" },
-                    sbi: { text: "987654321" },
-                    submitted: {
-                      text: "15 Mar 2021",
-                    },
-                    status: {
-                      text: "In progress",
-                      theme: "INFO",
-                    },
-                    assignee: { text: "Not assigned" },
-                  },
-                ],
-              },
-              pagination: {
-                items: [],
-                classes: "govuk-!-margin-bottom-2",
-              },
-              searchValue: "",
-            },
+          view: undefined,
+          viewLinks: [
+            { text: "All cases (2)", href: "/cases", active: true },
+            { text: "My cases", href: "/cases?view=my-cases", active: false },
           ],
-          assignedUserSuccessMessage: null,
+          table: {
+            head: [
+              { text: "Select" },
+              { html: expect.stringContaining("Linked cases") },
+              {
+                html: expect.stringContaining("Type"),
+                attributes: { "aria-sort": "none" },
+              },
+              {
+                html: expect.stringContaining("ID"),
+                attributes: { "aria-sort": "none" },
+              },
+              {
+                text: "Business",
+                attributes: { "aria-sort": "none" },
+              },
+              {
+                text: "SBI",
+                attributes: { "aria-sort": "none" },
+              },
+              {
+                html: expect.stringContaining("Submitted"),
+                attributes: { "aria-sort": "none" },
+              },
+              {
+                text: "Status",
+                attributes: { "aria-sort": "none" },
+              },
+              {
+                text: "Assignee",
+                attributes: { "aria-sort": "none" },
+              },
+            ],
+            rows: [
+              {
+                _id: "case-1",
+                select: { value: "case-1" },
+                id: {
+                  href: "/cases/case-1",
+                  text: "CASE-REF-001",
+                },
+                linked: {
+                  html: expect.stringContaining("Linked case"),
+                },
+                caseType: { text: "wmp" },
+                business: { text: "[business name]" },
+                sbi: { text: "123456789" },
+                submitted: {
+                  text: "10 Mar 2021",
+                },
+                status: {
+                  text: "New",
+                  theme: "INFO",
+                },
+                assignee: { text: "John Doe" },
+              },
+              {
+                _id: "case-2",
+                select: { value: "case-2" },
+                linked: {
+                  html: expect.stringContaining("Case not linked"),
+                },
+                caseType: { text: "frps-private-beta" },
+                id: {
+                  href: "/cases/case-2",
+                  text: "CASE-REF-002",
+                },
+                business: { text: "[business name]" },
+                sbi: { text: "987654321" },
+                submitted: {
+                  text: "15 Mar 2021",
+                },
+                status: {
+                  text: "In progress",
+                  theme: "INFO",
+                },
+                assignee: { text: "Not assigned" },
+              },
+            ],
+          },
           pagination: {
             items: [],
             classes: "govuk-!-margin-bottom-2",
           },
+          emptyState: undefined,
           searchValue: "",
+          assignedUserSuccessMessage: null,
         },
       });
     });
@@ -286,8 +281,8 @@ describe("case-list.model", () => {
         request: mockRequest,
       });
 
-      expect(result.data.tabItems[0].data.rows).toEqual([]);
-      expect(result.data.tabItems[0].label).toBe("All cases (0)");
+      expect(result.data.table.rows).toEqual([]);
+      expect(result.data.viewLinks[0].text).toBe("All cases (0)");
     });
 
     it("falls back to workflowCode when schemeName is missing", () => {
@@ -301,7 +296,7 @@ describe("case-list.model", () => {
         request: mockRequest,
       });
 
-      expect(result.data.tabItems[0].data.rows[0].caseType.text).toBe("wmp");
+      expect(result.data.table.rows[0].caseType.text).toBe("wmp");
     });
 
     it("has consistent page title and page heading", () => {
@@ -358,7 +353,7 @@ describe("case-list.model", () => {
         page: createMockPage(mockCases),
         request: mockRequest,
       });
-      const statusCell = result.data.tabItems[0].data.rows[0].status;
+      const statusCell = result.data.table.rows[0].status;
 
       expect(statusCell).toEqual({
         text: "New",
@@ -384,7 +379,7 @@ describe("case-list.model", () => {
         page: createMockPage(mockCases),
         request: mockRequest,
       });
-      const statusCell = result.data.tabItems[0].data.rows[0].status;
+      const statusCell = result.data.table.rows[0].status;
 
       expect(statusCell).toEqual({
         text: "In progress",
@@ -410,7 +405,7 @@ describe("case-list.model", () => {
         page: createMockPage(mockCases),
         request: mockRequest,
       });
-      const statusCell = result.data.tabItems[0].data.rows[0].status;
+      const statusCell = result.data.table.rows[0].status;
 
       expect(statusCell).toEqual({
         text: "Approved",
@@ -437,7 +432,7 @@ describe("case-list.model", () => {
       page: createMockPage(mockCases),
       request: mockRequest,
     });
-    const statusCell = result.data.tabItems[0].data.rows[0].status;
+    const statusCell = result.data.table.rows[0].status;
 
     expect(statusCell).toEqual({
       text: "",
@@ -477,7 +472,7 @@ describe("table structure mapping", () => {
       page: createMockPage(mockCases),
       request: mockRequest,
     });
-    const tableData = result.data.tabItems[0].data;
+    const tableData = result.data.table;
 
     expect(tableData.head).toEqual([
       { text: "Select" },
@@ -573,7 +568,7 @@ describe("table structure mapping", () => {
       page: createMockPage(mockCases),
       request: mockRequest,
     });
-    const row = result.data.tabItems[0].data.rows[0];
+    const row = result.data.table.rows[0];
 
     expect(row.caseType.text).toBe("");
     expect(row.id.text).toBe("");
@@ -598,7 +593,7 @@ describe("table structure mapping", () => {
       page: createMockPage(mockCases),
       request: mockRequest,
     });
-    const row = result.data.tabItems[0].data.rows[0];
+    const row = result.data.table.rows[0];
 
     expect(row.caseType.text).toBe("Grassland Private Beta");
   });
@@ -617,26 +612,27 @@ describe("table structure mapping", () => {
       page: createMockPage(mockCases),
       request: mockRequest,
     });
-    const row = result.data.tabItems[0].data.rows[0];
+    const row = result.data.table.rows[0];
 
     expect(row.caseType.text).toBe("grasslands");
   });
 });
 
 describe("sortable headers", () => {
-  it("appends the fragment to every sort link when one is given", () => {
+  it("keeps the view on every sort link", () => {
     const { head } = mapCasesToTable(
       [],
-      new URL("http://localhost:3000/cases?caseRef=asc"),
-      { fragment: "#my-cases" },
+      new URL("http://localhost:3000/cases?view=my-cases&caseRef=asc"),
     );
 
-    expect(head[2].html).toContain('href="/cases?workflowCode=asc#my-cases"');
-    expect(head[3].html).toContain('href="/cases?caseRef=desc#my-cases"');
-    expect(head[6].html).toContain('href="/cases?createdAt=asc#my-cases"');
+    expect(head[2].html).toContain(
+      'href="/cases?view=my-cases&workflowCode=asc"',
+    );
+    expect(head[3].html).toContain('href="/cases?view=my-cases&caseRef=desc"');
+    expect(head[6].html).toContain('href="/cases?view=my-cases&createdAt=asc"');
   });
 
-  it("adds no fragment to sort links by default", () => {
+  it("adds no view to sort links on All cases", () => {
     const { head } = mapCasesToTable(
       [],
       new URL("http://localhost:3000/cases"),
@@ -647,12 +643,23 @@ describe("sortable headers", () => {
     expect(head[6].html).toContain('href="/cases?createdAt=asc"');
   });
 
+  it("drops the cursor and search from sort links", () => {
+    const { head } = mapCasesToTable(
+      [],
+      new URL(
+        "http://localhost:3000/cases?view=my-cases&search=CASE&cursor=c1&direction=forward",
+      ),
+    );
+
+    expect(head[3].html).toContain('href="/cases?view=my-cases&caseRef=asc"');
+  });
+
   it("links to ?workflowCode=asc when no sort is active", () => {
     const result = createCaseListViewModel({
       page: createMockPage([]),
       request: mockRequest,
     });
-    const caseTypeHeader = result.data.tabItems[0].data.head[2];
+    const caseTypeHeader = result.data.table.head[2];
 
     expect(caseTypeHeader.html).toContain('href="/cases?workflowCode=asc"');
     expect(caseTypeHeader.attributes["aria-sort"]).toBe("none");
@@ -669,7 +676,7 @@ describe("sortable headers", () => {
       page: createMockPage([]),
       request,
     });
-    const caseTypeHeader = result.data.tabItems[0].data.head[2];
+    const caseTypeHeader = result.data.table.head[2];
 
     expect(caseTypeHeader.html).toContain('href="/cases?workflowCode=desc"');
     expect(caseTypeHeader.attributes["aria-sort"]).toBe("ascending");
@@ -686,7 +693,7 @@ describe("sortable headers", () => {
       page: createMockPage([]),
       request,
     });
-    const caseTypeHeader = result.data.tabItems[0].data.head[2];
+    const caseTypeHeader = result.data.table.head[2];
 
     expect(caseTypeHeader.html).toContain('href="/cases?workflowCode=asc"');
     expect(caseTypeHeader.attributes["aria-sort"]).toBe("descending");
@@ -697,7 +704,7 @@ describe("sortable headers", () => {
       page: createMockPage([]),
       request: mockRequest,
     });
-    const idHeader = result.data.tabItems[0].data.head[3];
+    const idHeader = result.data.table.head[3];
 
     expect(idHeader.html).toContain('href="/cases?caseRef=asc"');
     expect(idHeader.attributes["aria-sort"]).toBe("none");
@@ -714,7 +721,7 @@ describe("sortable headers", () => {
       page: createMockPage([]),
       request,
     });
-    const idHeader = result.data.tabItems[0].data.head[3];
+    const idHeader = result.data.table.head[3];
 
     expect(idHeader.html).toContain('href="/cases?caseRef=desc"');
     expect(idHeader.attributes["aria-sort"]).toBe("ascending");
@@ -731,7 +738,7 @@ describe("sortable headers", () => {
       page: createMockPage([]),
       request,
     });
-    const idHeader = result.data.tabItems[0].data.head[3];
+    const idHeader = result.data.table.head[3];
 
     expect(idHeader.html).toContain('href="/cases?caseRef=asc"');
     expect(idHeader.attributes["aria-sort"]).toBe("descending");
@@ -748,7 +755,7 @@ describe("sortable headers", () => {
       page: createMockPage([]),
       request,
     });
-    const submittedHeader = result.data.tabItems[0].data.head[6];
+    const submittedHeader = result.data.table.head[6];
 
     expect(submittedHeader.html).toContain('href="/cases?createdAt=desc"');
     expect(submittedHeader.attributes["aria-sort"]).toBe("ascending");
@@ -855,6 +862,39 @@ describe("pagination", () => {
       "/cases?caseRef=asc&cursor=cursor-next&direction=forward",
     );
   });
+
+  it("keeps the view and replaces the cursor when paging My cases", () => {
+    const request = {
+      path: "/cases",
+      url: new URL(
+        "http://localhost:3000/cases?view=my-cases&search=CASE&cursor=old&direction=forward",
+      ),
+      query: {
+        view: "my-cases",
+        search: "CASE",
+        cursor: "old",
+        direction: "forward",
+      },
+    };
+
+    const result = createCaseListViewModel({
+      page: createMockPageWithPagination({
+        hasPreviousPage: true,
+        hasNextPage: true,
+        startCursor: "my-start",
+        endCursor: "my-end",
+      }),
+      view: "my-cases",
+      request,
+    });
+
+    expect(result.data.pagination.previous.href).toBe(
+      "/cases?view=my-cases&search=CASE&cursor=my-start&direction=backward",
+    );
+    expect(result.data.pagination.next.href).toBe(
+      "/cases?view=my-cases&search=CASE&cursor=my-end&direction=forward",
+    );
+  });
 });
 
 describe("search functionality", () => {
@@ -871,21 +911,6 @@ describe("search functionality", () => {
     });
 
     expect(result.data.searchValue).toBe("12345");
-  });
-
-  it("includes searchValue in tabItems when search query param is provided", () => {
-    const request = {
-      path: "/cases",
-      url: new URL("http://localhost:3000/cases?search=SBI123"),
-      query: { search: "SBI123" },
-    };
-
-    const result = createCaseListViewModel({
-      page: createMockPage([]),
-      request,
-    });
-
-    expect(result.data.tabItems[0].searchValue).toBe("SBI123");
   });
 
   it("sets searchValue to empty string when no search query param", () => {
@@ -913,160 +938,105 @@ describe("search functionality", () => {
   });
 });
 
-describe("my cases tab", () => {
-  const myCase = {
-    _id: "my-case-1",
-    caseRef: "MY-CASE-001",
-    workflowCode: "woodland",
-    schemeName: "Woodland",
-    createdAt: "2026-11-01T00:00:00.000Z",
-    currentStatus: "NEW",
-    currentStatusTheme: "INFO",
-    hasLinkedCases: false,
-    assignedUser: { id: "60c72b2f9b1e8d001c8e4f5a", name: "Casey Test" },
+describe("view links", () => {
+  const requestFor = (path, query = "") => {
+    const url = new URL(`http://localhost:3000${path}${query}`);
+
+    return { path, url, query: Object.fromEntries(url.searchParams) };
   };
 
-  const pageWith = (cases, pagination = {}) => ({
-    data: {
-      cases,
-      pagination: { totalCount: cases.length, ...pagination },
-    },
-    header: { navItems: [] },
-  });
+  const linksFor = ({ view, request, totalCount = 3 }) =>
+    createCaseListViewModel({
+      page: {
+        data: { cases: [], pagination: { totalCount } },
+        header: { navItems: [] },
+      },
+      view,
+      request,
+    }).data.viewLinks;
 
-  const myCasesTabOf = (result) =>
-    result.data.tabItems.find(({ id }) => id === "my-cases");
-
-  it("is not added when no my cases page is given", () => {
-    const result = createCaseListViewModel({
-      page: pageWith([]),
-      request: mockRequest,
-    });
-
-    expect(result.data.tabItems.map(({ id }) => id)).toEqual(["all-cases"]);
-  });
-
-  it("follows the All cases tab, labelled without a count", () => {
-    const result = createCaseListViewModel({
-      page: pageWith([]),
-      myCasesPage: pageWith([myCase]),
-      request: mockRequest,
-    });
-
-    expect(
-      result.data.tabItems.map(({ id, label }) => ({ id, label })),
-    ).toEqual([
-      { id: "all-cases", label: "All cases (0)" },
-      { id: "my-cases", label: "My cases" },
+  it("marks All cases active with its count when there is no view", () => {
+    expect(linksFor({ request: requestFor("/cases") })).toEqual([
+      { text: "All cases (3)", href: "/cases", active: true },
+      { text: "My cases", href: "/cases?view=my-cases", active: false },
     ]);
   });
 
-  it("shows the user's cases with the same columns as All cases", () => {
-    const result = createCaseListViewModel({
-      page: pageWith([myCase]),
-      myCasesPage: pageWith([myCase]),
-      request: mockRequest,
-    });
-    const [allCases, myCases] = result.data.tabItems;
-
-    expect(myCases.data.rows).toEqual(allCases.data.rows);
-    expect(myCases.data.rows[0].caseType.text).toBe("Woodland");
-    expect(myCases.data.rows[0].id.href).toBe("/cases/my-case-1");
-    expect(myCases.data.head.map((h) => h.text ?? h.attributes)).toEqual(
-      allCases.data.head.map((h) => h.text ?? h.attributes),
-    );
-  });
-
-  it("keeps the user on the tab when sorting", () => {
-    const result = createCaseListViewModel({
-      page: pageWith([]),
-      myCasesPage: pageWith([]),
-      request: mockRequest,
-    });
-
-    expect(myCasesTabOf(result).data.head[3].html).toContain(
-      'href="/cases?caseRef=asc#my-cases"',
-    );
-  });
-
-  it("pages with myCursor and myDirection, keeping the All cases cursor", () => {
-    const request = {
-      path: "/cases",
-      url: new URL(
-        "http://localhost:3000/cases?cursor=all-1&direction=forward",
-      ),
-      query: { cursor: "all-1", direction: "forward" },
-    };
-
-    const result = createCaseListViewModel({
-      page: pageWith([]),
-      myCasesPage: pageWith([], {
-        hasPreviousPage: true,
-        hasNextPage: true,
-        startCursor: "my-start",
-        endCursor: "my-end",
+  it("marks My cases active with its count on the my-cases view", () => {
+    expect(
+      linksFor({
+        view: "my-cases",
+        request: requestFor("/cases", "?view=my-cases"),
       }),
-      request,
-    });
-    const { pagination } = myCasesTabOf(result);
-
-    expect(pagination.previous.href).toBe(
-      "/cases?cursor=all-1&direction=forward&myCursor=my-start&myDirection=backward#my-cases",
-    );
-    expect(pagination.next.href).toBe(
-      "/cases?cursor=all-1&direction=forward&myCursor=my-end&myDirection=forward#my-cases",
-    );
+    ).toEqual([
+      { text: "All cases", href: "/cases", active: false },
+      { text: "My cases (3)", href: "/cases?view=my-cases", active: true },
+    ]);
   });
 
-  it("leaves All cases paging untouched by My cases paging", () => {
-    const request = {
-      path: "/cases",
-      url: new URL(
-        "http://localhost:3000/cases?myCursor=my-1&myDirection=forward",
+  it("keeps the search and drops the cursor and sort", () => {
+    const links = linksFor({
+      view: "my-cases",
+      request: requestFor(
+        "/cases",
+        "?view=my-cases&search=CASE+1&cursor=c1&direction=forward&caseRef=asc&workflowCode=desc&createdAt=asc",
       ),
-      query: { myCursor: "my-1", myDirection: "forward" },
-    };
-
-    const result = createCaseListViewModel({
-      page: pageWith([], { hasNextPage: true, endCursor: "all-end" }),
-      myCasesPage: pageWith([]),
-      request,
     });
-    const [allCases] = result.data.tabItems;
 
-    expect(allCases.pagination.next.href).toBe(
-      "/cases?myCursor=my-1&myDirection=forward&cursor=all-end&direction=forward",
-    );
-    expect(result.data.pagination).toEqual(allCases.pagination);
+    expect(links.map(({ href }) => href)).toEqual([
+      "/cases?search=CASE+1",
+      "/cases?view=my-cases&search=CASE+1",
+    ]);
   });
 
-  it("has no paging links when there is only one page", () => {
+  it("links within the current path", () => {
+    const links = linksFor({
+      request: requestFor("/case-types/woodland/cases"),
+    });
+
+    expect(links.map(({ href }) => href)).toEqual([
+      "/case-types/woodland/cases",
+      "/case-types/woodland/cases?view=my-cases",
+    ]);
+  });
+});
+
+describe("my cases view", () => {
+  it("passes the view through for the search form", () => {
     const result = createCaseListViewModel({
-      page: pageWith([]),
-      myCasesPage: pageWith([myCase]),
+      page: createMockPage([]),
+      view: "my-cases",
+      request: {
+        path: "/cases",
+        url: new URL("http://localhost:3000/cases?view=my-cases"),
+        query: { view: "my-cases" },
+      },
+    });
+
+    expect(result.data.view).toBe("my-cases");
+  });
+
+  it("finds the assigned case in the my cases rows for the banner", () => {
+    const result = createCaseListViewModel({
+      page: createMockPage([
+        {
+          _id: "my-case-1",
+          caseRef: "MY-CASE-001",
+          currentStatus: "NEW",
+          assignedUser: { id: "60c72b2f9b1e8d001c8e4f5a", name: "Casey Test" },
+        },
+      ]),
+      view: "my-cases",
       request: mockRequest,
-    });
-    const { pagination } = myCasesTabOf(result);
-
-    expect(pagination.previous).toBeUndefined();
-    expect(pagination.next).toBeUndefined();
-  });
-
-  it("has the search value", () => {
-    const request = {
-      path: "/cases",
-      url: new URL("http://localhost:3000/cases?search=CASE-1"),
-      query: { search: "CASE-1" },
-    };
-
-    const result = createCaseListViewModel({
-      page: pageWith([]),
-      myCasesPage: pageWith([]),
-      request,
+      assignedCaseId: "my-case-1",
     });
 
-    expect(myCasesTabOf(result).searchValue).toBe("CASE-1");
-    expect(myCasesTabOf(result).data.rows).toEqual([]);
+    expect(result.data.assignedUserSuccessMessage).toEqual({
+      heading: "Case assigned successfully",
+      ref: "MY-CASE-001",
+      link: "/cases/my-case-1",
+      assignedUserName: "Casey Test",
+    });
   });
 });
 
@@ -1098,107 +1068,105 @@ describe("empty state", () => {
     };
   };
 
-  const tabsOf = ({ page, myCasesPage, request = requestFor() }) => {
-    const [allCases, myCases] = createCaseListViewModel({
-      page,
-      myCasesPage,
-      request,
-    }).data.tabItems;
+  const emptyStateOf = ({ page, view, request = requestFor(), ...rest }) =>
+    createCaseListViewModel({ page, view, request, ...rest }).data.emptyState;
 
-    return { allCases, myCases };
-  };
-
-  it("is not set on a tab that has cases", () => {
-    const { allCases, myCases } = tabsOf({
-      page: pageWith([aCase]),
-      myCasesPage: pageWith([aCase]),
-    });
-
-    expect(allCases.emptyState).toBeUndefined();
-    expect(myCases.emptyState).toBeUndefined();
+  it("is not set when the view has cases", () => {
+    expect(emptyStateOf({ page: pageWith([aCase]) })).toBeUndefined();
+    expect(
+      emptyStateOf({ page: pageWith([aCase]), view: "my-cases" }),
+    ).toBeUndefined();
   });
 
   it("tells the user there are no assigned cases when My cases is empty", () => {
-    const { myCases } = tabsOf({
-      page: pageWith([aCase]),
-      myCasesPage: pageWith([], 0),
-      request: requestFor("?myCursor=my-1&myDirection=backward"),
-    });
-
-    expect(myCases.emptyState).toEqual({
-      message: "There are no cases assigned to you",
-    });
+    expect(
+      emptyStateOf({
+        page: pageWith([], 0),
+        view: "my-cases",
+        request: requestFor("?view=my-cases"),
+      }),
+    ).toEqual({ message: "There are no cases assigned to you" });
   });
 
   it("tells the user there are no cases when All cases is empty", () => {
-    const { allCases } = tabsOf({ page: pageWith([], 0) });
+    expect(emptyStateOf({ page: pageWith([], 0) })).toEqual({
+      message: "There are no cases",
+    });
+  });
 
-    expect(allCases.emptyState).toEqual({ message: "There are no cases" });
+  it("uses the given message when All cases is empty", () => {
+    expect(
+      emptyStateOf({
+        page: pageWith([], 0),
+        noCasesMessage: "There are no cases for this case type",
+      }),
+    ).toEqual({ message: "There are no cases for this case type" });
   });
 
   it("links My cases back to its first page when its cursor is out of date", () => {
-    const { myCases } = tabsOf({
-      page: pageWith([aCase]),
-      myCasesPage: pageWith([], 4),
-      request: requestFor("?myCursor=my-1&myDirection=backward"),
-    });
-
-    expect(myCases.emptyState).toEqual({
+    expect(
+      emptyStateOf({
+        page: pageWith([], 4),
+        view: "my-cases",
+        request: requestFor("?view=my-cases&cursor=my-1&direction=backward"),
+      }),
+    ).toEqual({
       message: "There are no cases on this page",
-      firstPageHref: "/cases#my-cases",
+      firstPageHref: "/cases?view=my-cases",
     });
   });
 
   it("links All cases back to its first page when its cursor is out of date", () => {
-    const { allCases } = tabsOf({
-      page: pageWith([], 4),
-      request: requestFor("?cursor=all-1&direction=backward"),
-    });
-
-    expect(allCases.emptyState).toEqual({
+    expect(
+      emptyStateOf({
+        page: pageWith([], 4),
+        request: requestFor("?cursor=all-1&direction=backward"),
+      }),
+    ).toEqual({
       message: "There are no cases on this page",
       firstPageHref: "/cases",
     });
   });
 
-  it("keeps the search, sort and the other tab's cursor in the first page link", () => {
-    const { allCases, myCases } = tabsOf({
-      page: pageWith([], 4),
-      myCasesPage: pageWith([], 2),
-      request: requestFor(
-        "?search=CASE&caseRef=asc&cursor=all-1&direction=backward&myCursor=my-1&myDirection=backward",
-      ),
-    });
-
-    expect(allCases.emptyState.firstPageHref).toBe(
-      "/cases?search=CASE&caseRef=asc&myCursor=my-1&myDirection=backward",
-    );
-    expect(myCases.emptyState.firstPageHref).toBe(
-      "/cases?search=CASE&caseRef=asc&cursor=all-1&direction=backward#my-cases",
-    );
+  it("keeps the view, search and sort in the first page link", () => {
+    expect(
+      emptyStateOf({
+        page: pageWith([], 4),
+        view: "my-cases",
+        request: requestFor(
+          "?view=my-cases&search=CASE&caseRef=asc&cursor=my-1&direction=backward",
+        ),
+      }).firstPageHref,
+    ).toBe("/cases?view=my-cases&search=CASE&caseRef=asc");
   });
 
   it("tells the user nothing matches when a search has no results", () => {
-    const { allCases, myCases } = tabsOf({
-      page: pageWith([], 0),
-      myCasesPage: pageWith([], 0),
-      request: requestFor("?search=NOPE"),
-    });
-
     const noMatches = {
       message: "There are no cases matching your search criteria",
     };
-    expect(allCases.emptyState).toEqual(noMatches);
-    expect(myCases.emptyState).toEqual(noMatches);
+
+    expect(
+      emptyStateOf({
+        page: pageWith([], 0),
+        request: requestFor("?search=NOPE"),
+      }),
+    ).toEqual(noMatches);
+    expect(
+      emptyStateOf({
+        page: pageWith([], 0),
+        view: "my-cases",
+        request: requestFor("?view=my-cases&search=NOPE"),
+      }),
+    ).toEqual(noMatches);
   });
 
   it("treats a search with matches but an out-of-date cursor as an empty page", () => {
-    const { allCases } = tabsOf({
-      page: pageWith([], 3),
-      request: requestFor("?search=CASE&cursor=all-1&direction=backward"),
-    });
-
-    expect(allCases.emptyState).toEqual({
+    expect(
+      emptyStateOf({
+        page: pageWith([], 3),
+        request: requestFor("?search=CASE&cursor=all-1&direction=backward"),
+      }),
+    ).toEqual({
       message: "There are no cases on this page",
       firstPageHref: "/cases?search=CASE",
     });

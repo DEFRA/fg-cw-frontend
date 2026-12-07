@@ -53,28 +53,47 @@ describe("createCaseListByTypeViewModel", () => {
     expect(result.pageHeading).toBe("Cases \u2013 woodland");
   });
 
-  it("sets the tab label to include the case type and count", () => {
+  it("links to All cases and My cases for the case type, with the active count", () => {
     const result = createCaseListByTypeViewModel({
       page: createMockPage(mockCases),
       request: mockRequest,
       caseType: "woodland",
     });
 
-    expect(result.data.tabItems[0].label).toBe("Cases \u2013 woodland (1)");
+    expect(result.data.viewLinks).toEqual([
+      {
+        text: "All cases (1)",
+        href: "/case-types/woodland/cases",
+        active: true,
+      },
+      {
+        text: "My cases",
+        href: "/case-types/woodland/cases?view=my-cases",
+        active: false,
+      },
+    ]);
   });
 
-  it("copies only the id, label and table onto the tab", () => {
+  it("marks My cases active on the my-cases view", () => {
     const result = createCaseListByTypeViewModel({
-      page: createMockPage([]),
-      request: mockRequest,
+      page: createMockPage(mockCases),
+      view: "my-cases",
+      request: {
+        path: "/case-types/woodland/cases",
+        url: new URL(
+          "http://localhost:3000/case-types/woodland/cases?view=my-cases",
+        ),
+        query: { view: "my-cases" },
+      },
       caseType: "woodland",
     });
 
-    expect(result.data.tabItems).toHaveLength(1);
-    expect(Object.keys(result.data.tabItems[0])).toEqual([
-      "id",
-      "label",
-      "data",
+    expect(result.data.view).toBe("my-cases");
+    expect(
+      result.data.viewLinks.map(({ text, active }) => ({ text, active })),
+    ).toEqual([
+      { text: "All cases", active: false },
+      { text: "My cases (1)", active: true },
     ]);
   });
 
@@ -94,11 +113,13 @@ describe("createCaseListByTypeViewModel", () => {
     ]);
     expect(Object.keys(result.data)).toEqual([
       "formAction",
-      "assignedUserSuccessMessage",
+      "view",
+      "viewLinks",
+      "table",
       "pagination",
+      "emptyState",
       "searchValue",
-      "tabItems",
-      "emptyMessage",
+      "assignedUserSuccessMessage",
     ]);
   });
 
@@ -112,26 +133,39 @@ describe("createCaseListByTypeViewModel", () => {
     expect(result.data.formAction).toBe("/case-types/woodland/cases");
   });
 
-  it("does not set emptyMessage when there are cases", () => {
+  it("does not set an empty state when there are cases", () => {
     const result = createCaseListByTypeViewModel({
       page: createMockPage(mockCases),
       request: mockRequest,
       caseType: "woodland",
     });
 
-    expect(result.data.emptyMessage).toBeUndefined();
+    expect(result.data.emptyState).toBeUndefined();
   });
 
-  it("sets emptyMessage when there are no cases", () => {
+  it("tells the user there are no cases for the case type when All cases is empty", () => {
     const result = createCaseListByTypeViewModel({
       page: createMockPage([]),
       request: mockRequest,
       caseType: "woodland",
     });
 
-    expect(result.data.emptyMessage).toBe(
-      "There are no cases for this case type",
-    );
+    expect(result.data.emptyState).toEqual({
+      message: "There are no cases for this case type",
+    });
+  });
+
+  it("tells the user there are no assigned cases when My cases is empty", () => {
+    const result = createCaseListByTypeViewModel({
+      page: createMockPage([]),
+      view: "my-cases",
+      request: mockRequest,
+      caseType: "woodland",
+    });
+
+    expect(result.data.emptyState).toEqual({
+      message: "There are no cases assigned to you",
+    });
   });
 
   it("preserves table data from the base view model", () => {
@@ -141,8 +175,8 @@ describe("createCaseListByTypeViewModel", () => {
       caseType: "woodland",
     });
 
-    expect(result.data.tabItems[0].data.rows).toHaveLength(1);
-    expect(result.data.tabItems[0].data.rows[0].caseType.text).toBe(
+    expect(result.data.table.rows).toHaveLength(1);
+    expect(result.data.table.rows[0].caseType.text).toBe(
       "Woodland Management Plan",
     );
   });
@@ -178,7 +212,7 @@ describe("createCaseListByTypeViewModel", () => {
       caseType: "woodland",
     });
 
-    const caseTypeHeader = result.data.tabItems[0].data.head[2];
+    const caseTypeHeader = result.data.table.head[2];
     expect(caseTypeHeader.html).toContain(
       'href="/case-types/woodland/cases?workflowCode=asc"',
     );

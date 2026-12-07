@@ -4,13 +4,7 @@ import { toCaseListCriteria } from "./to-case-list-criteria.js";
 
 export const findAllCasesUseCase = async (authContext, query = {}) => {
   logger.info("Finding all cases");
-  const cases = await findAll(
-    authContext,
-    toCaseListCriteria(query, {
-      cursor: query.cursor,
-      direction: query.direction,
-    }),
-  );
+  const cases = await findAll(authContext, toCaseListCriteria(query));
   logger.info("Finished: Finding all cases");
   return cases;
 };

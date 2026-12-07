@@ -1,13 +1,15 @@
-const sharedFields = ["search", "caseRef", "workflowCode", "createdAt"];
+const criteriaFields = [
+  "search",
+  "caseRef",
+  "workflowCode",
+  "createdAt",
+  "cursor",
+  "direction",
+];
 
-const pickPresent = (source, fields) =>
+export const toCaseListCriteria = (query = {}) =>
   Object.fromEntries(
-    fields
-      .filter((field) => source[field] !== undefined)
-      .map((field) => [field, source[field]]),
+    criteriaFields
+      .filter((field) => query[field] !== undefined)
+      .map((field) => [field, query[field]]),
   );
-
-export const toCaseListCriteria = (query = {}, page = {}) => ({
-  ...pickPresent(query, sharedFields),
-  ...pickPresent(page, ["cursor", "direction"]),
-});

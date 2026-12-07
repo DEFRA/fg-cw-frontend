@@ -32,19 +32,20 @@ describe("findMyCasesUseCase", () => {
     expect(findAll).toHaveBeenCalledWith(authContext, { assignedUserId });
   });
 
-  it("sends myCursor and myDirection as cursor and direction", async () => {
+  it("pages with cursor and direction and drops the view", async () => {
     findAll.mockResolvedValueOnce({});
 
     await findMyCasesUseCase(authContext, {
-      cursor: "all-cases-cursor",
+      view: "my-cases",
+      cursor: "my-cases-cursor",
       direction: "backward",
-      myCursor: "my-cases-cursor",
+      myCursor: "legacy-cursor",
       myDirection: "forward",
     });
 
     expect(findAll).toHaveBeenCalledWith(authContext, {
       cursor: "my-cases-cursor",
-      direction: "forward",
+      direction: "backward",
       assignedUserId,
     });
   });

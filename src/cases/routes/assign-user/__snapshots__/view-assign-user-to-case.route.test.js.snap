@@ -37,29 +37,20 @@ exports[`viewAssignUserToCaseRoute > redirects back to cases list if no caseId s
           </div>
         </form>
 
-        <div class="govuk-tabs" data-module="govuk-tabs">
-  <h2 class="govuk-tabs__title">
-    Contents
-  </h2>
-  <ul class="govuk-tabs__list">
-    <li class="govuk-tabs__list-item govuk-tabs__list-item--selected">
-      <a class="govuk-tabs__tab" href="#all-cases">
-        All cases (0)
-      </a>
-    </li>
-    <li class="govuk-tabs__list-item">
-      <a class="govuk-tabs__tab" href="#my-cases">
-        My cases
-      </a>
-    </li>
-  </ul>
-  <div class="govuk-tabs__panel" id="all-cases">
-    <p class="govuk-body">There are no cases</p>
-  </div>
-  <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="my-cases">
-    <p class="govuk-body">There are no cases assigned to you</p>
-  </div>
-</div>
+        <nav class="moj-sub-navigation" aria-label="Case list views">
+
+  <ul class="moj-sub-navigation__list">      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" aria-current="page" href="/cases">All cases (0)</a>
+      </li>
+      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" href="/cases?view=my-cases">My cases</a>
+      </li>
+</ul>
+
+</nav>
+
+
+          <p class="govuk-body">There are no cases</p>
 
       </div>
     </div>

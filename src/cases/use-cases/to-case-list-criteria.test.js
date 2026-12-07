@@ -18,21 +18,20 @@ describe("toCaseListCriteria", () => {
     });
   });
 
-  it("takes cursor and direction from the page, not the query", () => {
+  it("keeps cursor and direction from the query", () => {
     expect(
-      toCaseListCriteria(
-        { cursor: "from-query", direction: "backward" },
-        { cursor: "from-page", direction: "forward" },
-      ),
-    ).toEqual({ cursor: "from-page", direction: "forward" });
+      toCaseListCriteria({ cursor: "abc", direction: "backward" }),
+    ).toEqual({ cursor: "abc", direction: "backward" });
   });
 
   it("drops undefined values", () => {
     expect(
-      toCaseListCriteria(
-        { search: undefined, createdAt: "desc" },
-        { cursor: undefined, direction: undefined },
-      ),
+      toCaseListCriteria({
+        search: undefined,
+        createdAt: "desc",
+        cursor: undefined,
+        direction: undefined,
+      }),
     ).toEqual({ createdAt: "desc" });
   });
 
@@ -40,9 +39,10 @@ describe("toCaseListCriteria", () => {
     expect(toCaseListCriteria({ search: "" })).toEqual({ search: "" });
   });
 
-  it("drops assignedUserId, My cases paging and unknown params", () => {
+  it("drops the view, assignedUserId, legacy paging and unknown params", () => {
     expect(
       toCaseListCriteria({
+        view: "my-cases",
         search: "CASE-1",
         assignedUserId: "60c72b2f9b1e8d001c8e4f5a",
         myCursor: "xyz",
