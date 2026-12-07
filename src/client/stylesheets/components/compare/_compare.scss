@@ -1,0 +1,72 @@
+@use "govuk-frontend" as *;
+
+// Compare (FGP-1683), as prototype V1.2 lays it out: each application is a
+// column the width of a two-thirds column, with a sticky label column, and
+// the page scrolls sideways rather than an inner box.
+.app-compare {
+  @include govuk-font($size: 19);
+  margin-bottom: govuk-spacing(6);
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: $govuk-text-colour;
+}
+
+.app-compare th,
+.app-compare td {
+  box-sizing: border-box;
+  padding: govuk-spacing(2) govuk-spacing(6);
+  border-bottom: 1px solid $govuk-border-colour;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.app-compare .app-compare__label {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  width: 280px;
+  min-width: 280px;
+  padding-left: 0;
+  background: govuk-colour("white");
+  font-weight: $govuk-font-weight-bold;
+}
+
+.app-compare .app-compare__case {
+  width: 640px;
+  min-width: 640px;
+  border-left: 1px solid $govuk-text-colour;
+}
+
+.app-compare thead th {
+  border-bottom: 2px solid $govuk-text-colour;
+}
+
+.app-compare .app-compare__section th,
+.app-compare .app-compare__section td {
+  padding-top: govuk-spacing(6);
+  padding-bottom: govuk-spacing(2);
+  border-bottom: 0;
+}
+
+.app-compare .app-compare__section th {
+  @include govuk-font($size: 24, $weight: bold);
+}
+
+.app-compare .app-compare__none {
+  color: $govuk-secondary-text-colour;
+}
+
+// The group page's Compare and Download as CSV links, at either end of
+// one line.
+.app-group-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-link-icon {
+  margin-right: govuk-spacing(1);
+  color: $govuk-text-colour;
+  vertical-align: -4px;
+}

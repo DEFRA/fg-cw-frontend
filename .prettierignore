@@ -17,3 +17,5 @@ src/cases/views/components/dynamic-content/components/warning-text.njk
 src/cases/views/components/dynamic-content/components/alert.njk
 src/cases/views/components/flash-notifications/flash-notifications.template.njk
 **/__snapshots__/
+src/cases/views/components/dynamic-content/components/description-list.njk
+src/cases/views/components/dynamic-content/components/panel.njk

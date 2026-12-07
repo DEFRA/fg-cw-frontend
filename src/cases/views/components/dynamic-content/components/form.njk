@@ -1,0 +1,22 @@
+{#
+  Copied from farming-grants-agreements-ui (e171ffc). Changed: an optional
+  id, so controls elsewhere on the page can join the form with `form=`, and
+  novalidate, as on every other form in this service. The service has no
+  CSRF token to add: no form here posts one.
+#}
+{% macro defraForm(params, renderDefraComponent) %}
+  <form
+    {% if params.id %}id="{{ params.id }}"{% endif %}
+    method="{{ params.method or 'POST' }}"
+    action="{{ params.formAction }}"
+    novalidate
+    {% if params.submissionRequirements and params.submissionRequirements.length %}data-submission-requirements="{{ params.submissionRequirements | dump | escape }}"{% endif %}
+  >
+    {% for field in params.hiddenFields or [] %}
+      <input type="hidden" name="{{ field.name }}" value="{{ field.value }}" />
+    {% endfor %}
+    {% for component in params.components or [] %}
+      {{ renderDefraComponent(component) }}
+    {% endfor %}
+  </form>
+{% endmacro %}

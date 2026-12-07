@@ -94,6 +94,7 @@ describe("createCaseListByTypeViewModel", () => {
     ]);
     expect(Object.keys(result.data)).toEqual([
       "formAction",
+      "navigation",
       "assignedUserSuccessMessage",
       "pagination",
       "searchValue",

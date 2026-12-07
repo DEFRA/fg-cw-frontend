@@ -1,0 +1,6 @@
+{# GOV.UK inset text, with escaped text. #}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+
+{% macro defraInsetText(params) %}
+  {{ govukInsetText({ text: params.text, classes: params.classes }) }}
+{% endmacro %}
