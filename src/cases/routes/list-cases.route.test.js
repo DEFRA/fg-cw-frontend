@@ -57,10 +57,6 @@ describe("listCasesRoute", () => {
     await server.stop();
   });
 
-  beforeEach(() => {
-    findMyCasesUseCase.mockResolvedValue(createMockPage([]));
-  });
-
   it("returns a list of cases", async () => {
     flashAssignedCaseId = undefined;
     findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
@@ -80,10 +76,12 @@ describe("listCasesRoute", () => {
     const view = $("#main-content").html();
 
     expect(view).toMatchSnapshot();
+    expect(findAllCasesUseCase).toHaveBeenCalledOnce();
     expect(findAllCasesUseCase).toHaveBeenCalledWith(
       { token: "mock-token", user: undefined },
       {},
     );
+    expect(findMyCasesUseCase).not.toHaveBeenCalled();
   });
 
   it("extracts assignedCaseId from flash and renders notification banner", async () => {
@@ -154,12 +152,12 @@ describe("listCasesRoute", () => {
 
   it("finds my cases with the session user and the request query", async () => {
     flashAssignedCaseId = undefined;
-    findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
+    findMyCasesUseCase.mockResolvedValue(createMockPage(mockCases));
     const user = { id: "60c72b2f9b1e8d001c8e4f5a", idpRoles: [] };
 
     const { statusCode } = await server.inject({
       method: "GET",
-      url: "/cases?search=12345&myCursor=my-cursor&myDirection=forward",
+      url: "/cases?view=my-cases&search=12345&cursor=my-cursor&direction=forward",
       auth: {
         credentials: { token: "mock-token", user },
         strategy: "session",
@@ -169,18 +167,22 @@ describe("listCasesRoute", () => {
     expect(statusCode).toEqual(200);
     expect(findMyCasesUseCase).toHaveBeenCalledWith(
       { token: "mock-token", user },
-      { search: "12345", myCursor: "my-cursor", myDirection: "forward" },
+      {
+        view: "my-cases",
+        search: "12345",
+        cursor: "my-cursor",
+        direction: "forward",
+      },
     );
   });
 
   it("returns an error page when finding my cases fails", async () => {
     flashAssignedCaseId = undefined;
-    findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
     findMyCasesUseCase.mockRejectedValue(new Error("backend unavailable"));
 
     const { statusCode } = await server.inject({
       method: "GET",
-      url: "/cases",
+      url: "/cases?view=my-cases",
       auth: {
         credentials: { token: "mock-token" },
         strategy: "session",
@@ -271,130 +273,164 @@ describe("listCasesRoute", () => {
     );
   });
 
-  describe("my cases tab", () => {
+  describe("views", () => {
+    const user = { id: "60c72b2f9b1e8d001c8e4f5a", idpRoles: [] };
+
     const get = (url = "/cases") =>
       server.inject({
         method: "GET",
         url,
         auth: {
-          credentials: { token: "mock-token" },
+          credentials: { token: "mock-token", user },
           strategy: "session",
         },
       });
 
-    it("shows All cases and My cases tabs, with All cases first", async () => {
-      flashAssignedCaseId = undefined;
-      findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
-
-      const { result } = await get();
-      const $ = load(result);
-
-      expect(
-        $(".govuk-tabs__tab")
-          .map((_, el) => $(el).attr("href"))
-          .get(),
-      ).toEqual(["#all-cases", "#my-cases"]);
-    });
-
-    it("lists the user's cases in the My cases panel", async () => {
-      flashAssignedCaseId = undefined;
-      findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
-      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
-
-      const { result } = await get();
-      const $ = load(result);
-      const panel = $("#my-cases");
-
-      expect(panel.find("tbody tr")).toHaveLength(1);
-      expect(panel.find("tbody a.govuk-link").attr("href")).toBe(
-        `/cases/${mockCases[0]._id}`,
-      );
-      expect(panel.text()).not.toContain("There are no cases assigned to you");
-    });
-
-    it("keeps radio ids unique when a case is in both tabs", async () => {
-      flashAssignedCaseId = undefined;
-      findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
-      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
-
-      const { result } = await get();
-      const $ = load(result);
-      const ids = $("input[type=radio]")
-        .map((_, el) => $(el).attr("id"))
+    const viewLinksOf = ($) =>
+      $(".moj-sub-navigation__link")
+        .map((_, el) => ({
+          text: $(el).text().trim(),
+          href: $(el).attr("href"),
+          current: $(el).attr("aria-current") ?? null,
+        }))
         .get();
 
-      expect(ids).toContain(`all-cases-caseId-${mockCases[0]._id}`);
-      expect(ids).toContain(`my-cases-caseId-${mockCases[0]._id}`);
-      expect(new Set(ids).size).toBe(ids.length);
+    beforeEach(() => {
+      flashAssignedCaseId = undefined;
     });
 
-    it("shows the empty message in the My cases panel when the user has no cases", async () => {
-      flashAssignedCaseId = undefined;
+    it.each(["/cases", "/cases?cursor=c1&direction=forward"])(
+      "loads only All cases for %s",
+      async (url) => {
+        findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
+
+        const { statusCode, result } = await get(url);
+        const $ = load(result);
+
+        expect(statusCode).toEqual(200);
+        expect(findAllCasesUseCase).toHaveBeenCalledOnce();
+        expect(findMyCasesUseCase).not.toHaveBeenCalled();
+        expect($("table")).toHaveLength(1);
+        expect($("tbody tr")).toHaveLength(mockCases.length);
+      },
+    );
+
+    it.each([
+      "/cases?view=my-cases",
+      "/cases?view=my-cases&cursor=c1&direction=backward",
+    ])("loads only My cases for %s", async (url) => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
+
+      const { statusCode, result } = await get(url);
+      const $ = load(result);
+
+      expect(statusCode).toEqual(200);
+      expect(findMyCasesUseCase).toHaveBeenCalledOnce();
+      expect(findMyCasesUseCase).toHaveBeenCalledWith(
+        { token: "mock-token", user },
+        expect.objectContaining({ view: "my-cases" }),
+      );
+      expect(findAllCasesUseCase).not.toHaveBeenCalled();
+      expect($("table")).toHaveLength(1);
+      expect($("tbody tr")).toHaveLength(1);
+    });
+
+    it.each([
+      "/cases?view=unknown",
+      "/cases?view=",
+      "/cases?view=all-cases",
+      "/cases?view=my-cases&view=my-cases",
+      "/cases?view=unknown&search=",
+    ])("returns 404 without loading cases for %s", async (url) => {
+      const { statusCode } = await get(url);
+
+      expect(statusCode).toEqual(404);
+      expect(findAllCasesUseCase).not.toHaveBeenCalled();
+      expect(findMyCasesUseCase).not.toHaveBeenCalled();
+    });
+
+    it("marks All cases as the current view with its count", async () => {
       findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
 
-      const { result } = await get();
-      const $ = load(result);
+      const $ = load((await get()).result);
 
-      expect($("#my-cases").text()).toContain(
-        "There are no cases assigned to you",
-      );
-      expect($("#my-cases table")).toHaveLength(0);
-      expect($("#all-cases tbody tr")).toHaveLength(mockCases.length);
-      expect($(".govuk-tabs__tab")).toHaveLength(2);
+      expect(viewLinksOf($)).toEqual([
+        { text: "All cases (2)", href: "/cases", current: "page" },
+        { text: "My cases", href: "/cases?view=my-cases", current: null },
+      ]);
+      expect($(".govuk-tabs")).toHaveLength(0);
     });
 
-    it("shows the search message instead of the empty message when searching", async () => {
-      flashAssignedCaseId = undefined;
-      findAllCasesUseCase.mockResolvedValue(createMockPage([]));
+    it("marks My cases as the current view with its count", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
 
-      const { result } = await get("/cases?search=nonexistent");
-      const $ = load(result);
+      const $ = load((await get("/cases?view=my-cases")).result);
 
-      expect($("#my-cases").text()).toContain(
-        "There are no cases matching your search criteria",
-      );
-      expect($("#my-cases").text()).not.toContain(
-        "There are no cases assigned to you",
-      );
+      expect(viewLinksOf($)).toEqual([
+        { text: "All cases", href: "/cases", current: null },
+        {
+          text: "My cases (1)",
+          href: "/cases?view=my-cases",
+          current: "page",
+        },
+      ]);
     });
 
-    it("links My cases back to its first page when its cursor is out of date", async () => {
-      flashAssignedCaseId = undefined;
+    it("keeps the search and drops the cursor and sort in the view links", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
+
+      const $ = load(
+        (
+          await get(
+            "/cases?view=my-cases&search=SBI001&caseRef=asc&cursor=c1&direction=forward",
+          )
+        ).result,
+      );
+
+      expect(viewLinksOf($).map(({ href }) => href)).toEqual([
+        "/cases?search=SBI001",
+        "/cases?view=my-cases&search=SBI001",
+      ]);
+    });
+
+    it("keeps the search form on My cases", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([]));
+
+      const $ = load((await get("/cases?view=my-cases&search=SBI001")).result);
+
+      expect($("form[action='/cases'] input[name=view]").val()).toBe(
+        "my-cases",
+      );
+      expect($("input#search").val()).toBe("SBI001");
+    });
+
+    it("has no view in the search form on All cases", async () => {
       findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
-      findMyCasesUseCase.mockResolvedValue(
-        createMockPage([], { totalCount: 4 }),
-      );
 
-      const { result } = await get("/cases?myCursor=old&myDirection=backward");
-      const $ = load(result);
-      const panel = $("#my-cases");
+      const $ = load((await get()).result);
 
-      expect(panel.text()).toContain("There are no cases on this page");
-      expect(panel.text()).not.toContain("There are no cases assigned to you");
-      expect(panel.find("a.govuk-link").attr("href")).toBe("/cases#my-cases");
-      expect($("#all-cases tbody tr")).toHaveLength(mockCases.length);
-      expect($(".govuk-tabs__tab")).toHaveLength(2);
+      expect($("input[name=view]")).toHaveLength(0);
     });
 
-    it("links All cases back to its first page when its cursor is out of date", async () => {
-      flashAssignedCaseId = undefined;
-      findAllCasesUseCase.mockResolvedValue(
-        createMockPage([], { totalCount: 4 }),
-      );
+    it("redirects an empty search back to My cases", async () => {
+      const { statusCode, headers } = await get("/cases?view=my-cases&search=");
 
-      const { result } = await get("/cases?cursor=old&direction=backward");
-      const $ = load(result);
-      const panel = $("#all-cases");
-
-      expect(panel.text()).toContain("There are no cases on this page");
-      expect(panel.find("a.govuk-link").attr("href")).toBe("/cases");
-      expect(panel.find("table")).toHaveLength(0);
-      expect($(".govuk-tabs__tab")).toHaveLength(2);
+      expect(statusCode).toEqual(302);
+      expect(headers.location).toBe("/cases?view=my-cases");
+      expect(findMyCasesUseCase).not.toHaveBeenCalled();
     });
 
-    it("pages My cases with its own cursor and stays on the tab", async () => {
-      flashAssignedCaseId = undefined;
-      findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
+    it("keeps the view on sort links", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
+
+      const $ = load((await get("/cases?view=my-cases")).result);
+
+      expect($("thead a[href*='caseRef']").attr("href")).toBe(
+        "/cases?view=my-cases&caseRef=asc",
+      );
+    });
+
+    it("pages My cases with a single cursor and stays on the view", async () => {
       findMyCasesUseCase.mockResolvedValue(
         createMockPage([mockCases[0]], {
           hasNextPage: true,
@@ -402,13 +438,81 @@ describe("listCasesRoute", () => {
         }),
       );
 
-      const { result } = await get();
-      const $ = load(result);
+      const $ = load((await get("/cases?view=my-cases")).result);
 
-      expect($("#my-cases .govuk-pagination__next a").attr("href")).toBe(
-        "/cases?myCursor=my-next&myDirection=forward#my-cases",
+      expect($(".govuk-pagination__next a").attr("href")).toBe(
+        "/cases?view=my-cases&cursor=my-next&direction=forward",
       );
-      expect($("#all-cases .govuk-pagination")).toHaveLength(0);
+    });
+
+    it("tells the user when no cases are assigned to them", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([]));
+
+      const $ = load((await get("/cases?view=my-cases")).result);
+
+      expect($(".app-case-list-page").text()).toContain(
+        "There are no cases assigned to you",
+      );
+      expect($("table")).toHaveLength(0);
+      expect($(".moj-sub-navigation__link")).toHaveLength(2);
+    });
+
+    it("shows the search message on My cases when nothing matches", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([]));
+
+      const $ = load((await get("/cases?view=my-cases&search=NOPE")).result);
+
+      expect($(".app-case-list-page").text()).toContain(
+        "There are no cases matching your search criteria",
+      );
+      expect($(".app-case-list-page").text()).not.toContain(
+        "There are no cases assigned to you",
+      );
+    });
+
+    it("links My cases back to its first page when its cursor is out of date", async () => {
+      findMyCasesUseCase.mockResolvedValue(
+        createMockPage([], { totalCount: 4 }),
+      );
+
+      const $ = load(
+        (await get("/cases?view=my-cases&cursor=old&direction=backward"))
+          .result,
+      );
+
+      expect($(".app-case-list-page").text()).toContain(
+        "There are no cases on this page",
+      );
+      expect($(".app-case-list-page a.govuk-link").attr("href")).toBe(
+        "/cases?view=my-cases",
+      );
+    });
+
+    it("links All cases back to its first page when its cursor is out of date", async () => {
+      findAllCasesUseCase.mockResolvedValue(
+        createMockPage([], { totalCount: 4 }),
+      );
+
+      const $ = load(
+        (await get("/cases?cursor=old&direction=backward")).result,
+      );
+
+      expect($(".app-case-list-page").text()).toContain(
+        "There are no cases on this page",
+      );
+      expect($(".app-case-list-page a.govuk-link").attr("href")).toBe("/cases");
+      expect($("table")).toHaveLength(0);
+    });
+
+    it("shows the assignment banner on My cases", async () => {
+      flashAssignedCaseId = mockCases[0]._id;
+      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
+
+      const $ = load((await get("/cases?view=my-cases")).result);
+
+      expect($(".govuk-notification-banner--success").text()).toContain(
+        "has been assigned to",
+      );
     });
   });
 });

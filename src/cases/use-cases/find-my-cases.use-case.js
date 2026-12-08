@@ -8,10 +8,7 @@ export const findMyCasesUseCase = async (authContext, query = {}) => {
     throw Boom.unauthorized("No user id in session");
   }
   return findAll(authContext, {
-    ...toCaseListCriteria(query, {
-      cursor: query.myCursor,
-      direction: query.myDirection,
-    }),
+    ...toCaseListCriteria(query),
     assignedUserId,
   });
 };

@@ -1,12 +1,22 @@
 import Boom from "@hapi/boom";
 import hapi from "@hapi/hapi";
 import { load } from "cheerio";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { nunjucks } from "../../common/nunjucks/nunjucks.js";
 import { findCasesByTypeUseCase } from "../use-cases/find-cases-by-type.use-case.js";
+import { findMyCasesByTypeUseCase } from "../use-cases/find-my-cases-by-type.use-case.js";
 import { listCasesByTypeRoute } from "./list-cases-by-type.route.js";
 
 vi.mock("../use-cases/find-cases-by-type.use-case.js");
+vi.mock("../use-cases/find-my-cases-by-type.use-case.js");
 vi.mock("../../common/view-models/header.view-model.js");
 
 const createMockPage = (cases, pagination = {}) => ({
@@ -67,11 +77,13 @@ describe("listCasesByTypeRoute", () => {
     const view = $("#main-content").html();
 
     expect(view).toMatchSnapshot();
+    expect(findCasesByTypeUseCase).toHaveBeenCalledOnce();
     expect(findCasesByTypeUseCase).toHaveBeenCalledWith(
       { token: "mock-token", user: undefined },
       "woodland",
       {},
     );
+    expect(findMyCasesByTypeUseCase).not.toHaveBeenCalled();
   });
 
   it("renders page heading with case type", async () => {
@@ -212,6 +224,187 @@ describe("listCasesByTypeRoute", () => {
     });
 
     expect(statusCode).toEqual(403);
+  });
+
+  describe("views", () => {
+    const user = { id: "60c72b2f9b1e8d001c8e4f5a", idpRoles: [] };
+
+    const get = (url) =>
+      server.inject({
+        method: "GET",
+        url,
+        auth: {
+          credentials: { token: "mock-token", user },
+          strategy: "session",
+        },
+      });
+
+    const viewLinksOf = ($) =>
+      $(".moj-sub-navigation__link")
+        .map((_, el) => ({
+          text: $(el).text().trim(),
+          href: $(el).attr("href"),
+          current: $(el).attr("aria-current") ?? null,
+        }))
+        .get();
+
+    beforeEach(() => {
+      flashAssignedCaseId = undefined;
+    });
+
+    it.each([
+      "/case-types/woodland/cases",
+      "/case-types/woodland/cases?cursor=c1&direction=forward",
+    ])("loads only All cases for the type for %s", async (url) => {
+      findCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const { statusCode, result } = await get(url);
+      const $ = load(result);
+
+      expect(statusCode).toEqual(200);
+      expect(findCasesByTypeUseCase).toHaveBeenCalledOnce();
+      expect(findMyCasesByTypeUseCase).not.toHaveBeenCalled();
+      expect($("table")).toHaveLength(1);
+    });
+
+    it.each([
+      "/case-types/woodland/cases?view=my-cases",
+      "/case-types/woodland/cases?view=my-cases&cursor=c1&direction=backward",
+    ])("loads only My cases for the type for %s", async (url) => {
+      findMyCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const { statusCode, result } = await get(url);
+      const $ = load(result);
+
+      expect(statusCode).toEqual(200);
+      expect(findMyCasesByTypeUseCase).toHaveBeenCalledOnce();
+      expect(findMyCasesByTypeUseCase).toHaveBeenCalledWith(
+        { token: "mock-token", user },
+        "woodland",
+        expect.objectContaining({ view: "my-cases" }),
+      );
+      expect(findCasesByTypeUseCase).not.toHaveBeenCalled();
+      expect($("table")).toHaveLength(1);
+    });
+
+    it.each([
+      "/case-types/woodland/cases?view=unknown",
+      "/case-types/woodland/cases?view=",
+      "/case-types/woodland/cases?view=my-cases&view=my-cases",
+      "/case-types/woodland/cases?view=unknown&search=",
+    ])("returns 404 without loading cases for %s", async (url) => {
+      const { statusCode } = await get(url);
+
+      expect(statusCode).toEqual(404);
+      expect(findCasesByTypeUseCase).not.toHaveBeenCalled();
+      expect(findMyCasesByTypeUseCase).not.toHaveBeenCalled();
+    });
+
+    it("marks the current view and links within the case type", async () => {
+      findMyCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const $ = load(
+        (await get("/case-types/woodland/cases?view=my-cases&search=SBI001"))
+          .result,
+      );
+
+      expect(viewLinksOf($)).toEqual([
+        {
+          text: "All cases",
+          href: "/case-types/woodland/cases?search=SBI001",
+          current: null,
+        },
+        {
+          text: "My cases (1)",
+          href: "/case-types/woodland/cases?view=my-cases&search=SBI001",
+          current: "page",
+        },
+      ]);
+      expect($(".govuk-tabs")).toHaveLength(0);
+    });
+
+    it("keeps the view in the search form and on sort and paging links", async () => {
+      findMyCasesByTypeUseCase.mockResolvedValue(
+        createMockPage(mockCases, { hasNextPage: true, endCursor: "next" }),
+      );
+
+      const $ = load(
+        (await get("/case-types/woodland/cases?view=my-cases")).result,
+      );
+
+      expect(
+        $("form[action='/case-types/woodland/cases'] input[name=view]").val(),
+      ).toBe("my-cases");
+      expect($("thead a[href*='caseRef']").attr("href")).toBe(
+        "/case-types/woodland/cases?view=my-cases&caseRef=asc",
+      );
+      expect($(".govuk-pagination__next a").attr("href")).toBe(
+        "/case-types/woodland/cases?view=my-cases&cursor=next&direction=forward",
+      );
+    });
+
+    it("redirects an empty search back to My cases for the type", async () => {
+      const { statusCode, headers } = await get(
+        "/case-types/woodland/cases?view=my-cases&search=",
+      );
+
+      expect(statusCode).toEqual(302);
+      expect(headers.location).toBe("/case-types/woodland/cases?view=my-cases");
+      expect(findMyCasesByTypeUseCase).not.toHaveBeenCalled();
+    });
+
+    it("keeps the view links when the type has no cases", async () => {
+      findCasesByTypeUseCase.mockResolvedValue(createMockPage([]));
+
+      const $ = load((await get("/case-types/woodland/cases")).result);
+
+      expect($(".app-case-list-page").text()).toContain(
+        "There are no cases for this case type",
+      );
+      expect($(".moj-sub-navigation__link")).toHaveLength(2);
+    });
+
+    it("tells the user when no cases of the type are assigned to them", async () => {
+      findMyCasesByTypeUseCase.mockResolvedValue(createMockPage([]));
+
+      const $ = load(
+        (await get("/case-types/woodland/cases?view=my-cases")).result,
+      );
+
+      expect($(".app-case-list-page").text()).toContain(
+        "There are no cases assigned to you",
+      );
+      expect($("table")).toHaveLength(0);
+    });
+
+    it("shows the assignment banner on My cases for the type", async () => {
+      flashAssignedCaseId = mockCases[0]._id;
+      findMyCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const $ = load(
+        (await get("/case-types/woodland/cases?view=my-cases")).result,
+      );
+
+      expect($(".govuk-notification-banner--success").text()).toContain(
+        "has been assigned to",
+      );
+    });
+
+    it.each([
+      [404, Boom.notFound("Not Found")],
+      [403, Boom.forbidden("Forbidden")],
+    ])(
+      "returns %s when the backend rejects My cases for the type",
+      async (expected, error) => {
+        findMyCasesByTypeUseCase.mockRejectedValue(error);
+
+        const { statusCode } = await get(
+          "/case-types/woodland/cases?view=my-cases",
+        );
+
+        expect(statusCode).toEqual(expected);
+      },
+    );
   });
 });
 

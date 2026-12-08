@@ -1,5 +1,5 @@
 {% extends '../layouts/case-layout.njk' %}
-{% from "govuk/components/tabs/macro.njk" import govukTabs %}
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "components/case-tabs/macro.njk" import caseTabs %}
@@ -36,6 +36,9 @@
           action="{{ data.formAction }}"
           class="govuk-!-margin-bottom-6"
         >
+          {% if data.view %}
+            <input type="hidden" name="view" value="{{ data.view }}" />
+          {% endif %}
           <div class="app-search-form">
             <label class="govuk-label govuk-visually-hidden" for="search">
               Search by case ID or SBI
@@ -56,29 +59,21 @@
             </button>
           </div>
         </form>
-        {% if data.emptyMessage and not data.searchValue %}
-          <p class="govuk-body">{{ data.emptyMessage }}</p>
-        {% else %}
-          {% set tabItems = [] %}
-          {% for tab in data.tabItems %}
-            {%
-              set processedTab = {
-                label: tab.label,
-                id: tab.id,
-                panel: {
-                  html: caseTabs({
-                    data: tab.data,
-                    pagination: data.pagination,
-                    searchValue: data.searchValue
-                  })
-                }
-              }
-            %}
-            {% set tabItems = (tabItems.push(processedTab), tabItems) %}
-          {% endfor %}
 
-          {{ govukTabs({ items: tabItems }) }}
-        {% endif %}
+        {{
+          mojSubNavigation({
+            label: "Case list views",
+            items: data.viewLinks
+          })
+        }}
+
+        {{
+          caseTabs({
+            data: data.table,
+            pagination: data.pagination,
+            emptyState: data.emptyState
+          })
+        }}
       </div>
     </div>
   </div>

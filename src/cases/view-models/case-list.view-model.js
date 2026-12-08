@@ -3,20 +3,17 @@ import {
   formatDate,
 } from "../../common/nunjucks/filters/format-date.js";
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
+import { MY_CASES_VIEW } from "../schemas/case-list-view.js";
 
 export const createCaseListViewModel = ({
   page,
-  myCasesPage,
+  view,
   request,
   assignedCaseId,
+  noCasesMessage = "There are no cases",
 }) => {
-  const casesTable = mapCasesToTable(page.data.cases, request.url);
-  const assignedUserSuccessMessage = createAssignedUserSuccessMessage(
-    assignedCaseId,
-    casesTable.rows,
-  );
-
-  const pagination = mapDataToPagination(page.data.pagination, request.url);
+  const table = mapCasesToTable(page.data.cases, request.url);
+  const { totalCount } = page.data.pagination;
   const searchValue = request.query.search || "";
 
   return {
@@ -25,31 +22,56 @@ export const createCaseListViewModel = ({
     header: createHeaderViewModel({ page, request }),
     breadcrumbs: [],
     data: {
-      tabItems: [
-        {
-          label: `All cases (${page.data.pagination.totalCount})`,
-          id: "all-cases",
-          data: casesTable,
-          emptyState: createEmptyState({
-            rows: casesTable.rows,
-            totalCount: page.data.pagination.totalCount,
-            searchValue,
-            noCasesMessage: "There are no cases",
-            firstPageHref: createFirstPageHref(request.url, allCasesPaging),
-          }),
-          pagination,
-          searchValue,
-        },
-        ...(myCasesPage
-          ? [createMyCasesTab({ myCasesPage, request, searchValue })]
-          : []),
-      ],
-      assignedUserSuccessMessage,
-      pagination,
+      view,
+      viewLinks: createViewLinks({ view, totalCount, currentURL: request.url }),
+      table,
+      pagination: mapDataToPagination(page.data.pagination, request.url),
+      emptyState: createEmptyState({
+        rows: table.rows,
+        totalCount,
+        searchValue,
+        noCasesMessage:
+          view === MY_CASES_VIEW
+            ? "There are no cases assigned to you"
+            : noCasesMessage,
+        firstPageHref: createFirstPageHref(request.url),
+      }),
       searchValue,
+      assignedUserSuccessMessage: createAssignedUserSuccessMessage(
+        assignedCaseId,
+        table.rows,
+      ),
     },
   };
 };
+
+const viewLinkDefinitions = [
+  { view: undefined, text: "All cases" },
+  { view: MY_CASES_VIEW, text: "My cases" },
+];
+
+// Switching view keeps only the search; cursor and sort belong to the old view.
+const createViewHref = (currentURL, view) => {
+  const params = new URLSearchParams();
+  const search = currentURL.searchParams.get("search");
+
+  view && params.set("view", view);
+  search && params.set("search", search);
+
+  return `${currentURL.pathname}${params.size ? "?" + params : ""}`;
+};
+
+// Only the active view's count is known without a second backend call.
+const createViewLinks = ({ view, totalCount, currentURL }) =>
+  viewLinkDefinitions.map((link) => {
+    const active = link.view === view;
+
+    return {
+      text: active ? `${link.text} (${totalCount})` : link.text,
+      href: createViewHref(currentURL, link.view),
+      active,
+    };
+  });
 
 const createEmptyState = ({
   rows,
@@ -73,31 +95,6 @@ const createEmptyState = ({
   }
 
   return { message: noCasesMessage };
-};
-
-const createMyCasesTab = ({ myCasesPage, request, searchValue }) => {
-  const table = mapCasesToTable(myCasesPage.data.cases, request.url, {
-    fragment: myCasesPaging.fragment,
-  });
-
-  return {
-    label: "My cases",
-    id: "my-cases",
-    data: table,
-    emptyState: createEmptyState({
-      rows: table.rows,
-      totalCount: myCasesPage.data.pagination.totalCount,
-      searchValue,
-      noCasesMessage: "There are no cases assigned to you",
-      firstPageHref: createFirstPageHref(request.url, myCasesPaging),
-    }),
-    pagination: mapDataToPagination(
-      myCasesPage.data.pagination,
-      request.url,
-      myCasesPaging,
-    ),
-    searchValue,
-  };
 };
 
 const attributes = {
@@ -145,16 +142,18 @@ const getOrder = (order) => {
   };
 };
 
-const getSortableHeader = ({ text, field, currentURL, fragment = "" }) => {
+const getSortableHeader = ({ text, field, currentURL }) => {
   const { searchParams, pathname } = currentURL;
 
   const params = new URLSearchParams();
+  const view = searchParams.get("view");
 
   const order = getOrder(searchParams.get(field));
 
+  view && params.set("view", view);
   order.code && params.set(field, order.code);
 
-  const href = `${pathname}${params.size ? "?" + params : ""}${fragment}`;
+  const href = `${pathname}${params.size ? "?" + params : ""}`;
 
   return {
     html: `<a href="${href}">${text} ${order.icon}</a>`,
@@ -176,7 +175,7 @@ const getBusinessName = (payload) => getApplicant(payload)?.business?.name;
 
 const getSbi = (payload) => payload?.identifiers?.sbi;
 
-export const mapCasesToTable = (cases, currentURL, { fragment = "" } = {}) => {
+export const mapCasesToTable = (cases, currentURL) => {
   return {
     head: [
       { text: "Select" },
@@ -187,13 +186,11 @@ export const mapCasesToTable = (cases, currentURL, { fragment = "" } = {}) => {
         text: "Type",
         field: "workflowCode",
         currentURL,
-        fragment,
       }),
       getSortableHeader({
         text: "ID",
         field: "caseRef",
         currentURL,
-        fragment,
       }),
       { text: "Business", attributes },
       { text: "SBI", attributes },
@@ -201,7 +198,6 @@ export const mapCasesToTable = (cases, currentURL, { fragment = "" } = {}) => {
         text: "Submitted",
         field: "createdAt",
         currentURL,
-        fragment,
       }),
       { text: "Status", attributes },
       { text: "Assignee", attributes },
@@ -299,31 +295,19 @@ const buildSuccessMessage = ({ id, assignee }) => ({
   assignedUserName: assignee.text,
 });
 
-const allCasesPaging = {
-  cursorParam: "cursor",
-  directionParam: "direction",
-  fragment: "",
-};
-
-const myCasesPaging = {
-  cursorParam: "myCursor",
-  directionParam: "myDirection",
-  fragment: "#my-cases",
-};
-
-// Keeps the search, sort and the other tab's position; drops only this tab's
-// cursor so it starts again from page 1.
-const createFirstPageHref = (currentURL, paging) => {
+// Keeps the view, search and sort; drops only the cursor so the list starts
+// again from page 1.
+const createFirstPageHref = (currentURL) => {
   const params = new URLSearchParams(currentURL.searchParams);
-  params.delete(paging.cursorParam);
-  params.delete(paging.directionParam);
+  params.delete("cursor");
+  params.delete("direction");
 
   const query = params.size > 0 ? `?${params}` : "";
 
-  return `${currentURL.pathname}${query}${paging.fragment}`;
+  return `${currentURL.pathname}${query}`;
 };
 
-const mapDataToPagination = (data, currentURL, paging = allCasesPaging) => {
+const mapDataToPagination = (data, currentURL) => {
   const pagination = {
     items: [],
     classes: "govuk-!-margin-bottom-2",
@@ -331,10 +315,10 @@ const mapDataToPagination = (data, currentURL, paging = allCasesPaging) => {
 
   const pageHref = (cursor, direction) => {
     const params = new URLSearchParams(currentURL.searchParams);
-    params.set(paging.cursorParam, cursor);
-    params.set(paging.directionParam, direction);
+    params.set("cursor", cursor);
+    params.set("direction", direction);
 
-    return `${currentURL.pathname}?${params}${paging.fragment}`;
+    return `${currentURL.pathname}?${params}`;
   };
 
   if (data.hasPreviousPage) {

@@ -119,10 +119,11 @@ describe("findAllCasesUseCase", () => {
     expect(result).toEqual(mockCases);
   });
 
-  test("drops My cases paging, assignedUserId and unknown params", async () => {
+  test("drops the view, legacy paging, assignedUserId and unknown params", async () => {
     findAll.mockResolvedValueOnce([]);
 
     await findAllCasesUseCase(authContext, {
+      view: "my-cases",
       search: "CASE-1",
       cursor: "abc",
       direction: "forward",
