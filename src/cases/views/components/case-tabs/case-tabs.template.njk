@@ -27,13 +27,19 @@
     >{{ text }}</a
   >
 {% endmacro %}
+{% macro typeLink(href, text) %}
+  <a href="{{ href }}" class="govuk-link">
+    {{- text -}}
+    <span class="govuk-visually-hidden"> – view all cases of this type</span>
+  </a>
+{% endmacro %}
 {% set tableRows = [] %}
 {% for row in params.data.rows %}
   {%
     set processedRow = [
       { html: radio({ name: "caseId", value: row.select.value }) },
       row.linked,
-      row.caseType,
+      { html: typeLink(row.caseType.href, row.caseType.text) } if row.caseType.href else { text: row.caseType.text },
       { html: idLink(row.id.href, row.id.text), attributes: row.id.attributes },
       row.business,
       row.sbi,

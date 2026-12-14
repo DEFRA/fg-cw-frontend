@@ -13,6 +13,7 @@ export const createCaseListByTypeViewModel = ({
     request,
     assignedCaseId,
     noCasesMessage: "There are no cases for this case type",
+    linkCaseType: false,
   });
 
   const formAction = `/case-types/${encodeURIComponent(caseType)}/cases`;

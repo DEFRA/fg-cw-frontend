@@ -228,7 +228,10 @@ describe("case-list.model", () => {
                 linked: {
                   html: expect.stringContaining("Linked case"),
                 },
-                caseType: { text: "wmp" },
+                caseType: {
+                  text: "wmp",
+                  href: "/case-types/wmp/cases",
+                },
                 business: { text: "[business name]" },
                 sbi: { text: "123456789" },
                 submitted: {
@@ -246,7 +249,10 @@ describe("case-list.model", () => {
                 linked: {
                   html: expect.stringContaining("Case not linked"),
                 },
-                caseType: { text: "frps-private-beta" },
+                caseType: {
+                  text: "frps-private-beta",
+                  href: "/case-types/frps-private-beta/cases",
+                },
                 id: {
                   href: "/cases/case-2",
                   text: "CASE-REF-002",
@@ -297,6 +303,9 @@ describe("case-list.model", () => {
       });
 
       expect(result.data.table.rows[0].caseType.text).toBe("wmp");
+      expect(result.data.table.rows[0].caseType.href).toBe(
+        "/case-types/wmp/cases",
+      );
     });
 
     it("has consistent page title and page heading", () => {
@@ -535,6 +544,7 @@ describe("table structure mapping", () => {
       },
       caseType: {
         text: "pmf",
+        href: "/case-types/pmf/cases",
       },
       business: { text: "[business name]" },
       sbi: { text: "900000105" },
@@ -570,7 +580,7 @@ describe("table structure mapping", () => {
     });
     const row = result.data.table.rows[0];
 
-    expect(row.caseType.text).toBe("");
+    expect(row.caseType).toEqual({ text: "" });
     expect(row.id.text).toBe("");
     expect(row.sbi.text).toBe("");
     expect(row.submitted.text).toBe("");
@@ -596,6 +606,7 @@ describe("table structure mapping", () => {
     const row = result.data.table.rows[0];
 
     expect(row.caseType.text).toBe("Grassland Private Beta");
+    expect(row.caseType.href).toBe("/case-types/grasslands/cases");
   });
 
   it("uses the workflow code supplied as schemeName by the backend", () => {
@@ -614,7 +625,50 @@ describe("table structure mapping", () => {
     });
     const row = result.data.table.rows[0];
 
-    expect(row.caseType.text).toBe("grasslands");
+    expect(row.caseType).toEqual({ text: "grasslands" });
+  });
+
+  it("omits case type href when linkCaseType is false", () => {
+    const mockCases = [
+      {
+        _id: "unlinked-type-case",
+        workflowCode: "woodland",
+        schemeName: "Woodland Management Plan",
+        currentStatus: "NEW",
+        assignedUser: null,
+      },
+    ];
+
+    const result = createCaseListViewModel({
+      page: createMockPage(mockCases),
+      request: mockRequest,
+      linkCaseType: false,
+    });
+
+    expect(result.data.table.rows[0].caseType).toEqual({
+      text: "Woodland Management Plan",
+    });
+  });
+
+  it("URL-encodes the workflow code in the case type href", () => {
+    const mockCases = [
+      {
+        _id: "encoded-case",
+        workflowCode: "WF SPACE",
+        schemeName: "Workflow with spaces",
+        currentStatus: "NEW",
+        assignedUser: null,
+      },
+    ];
+
+    const result = createCaseListViewModel({
+      page: createMockPage(mockCases),
+      request: mockRequest,
+    });
+    const row = result.data.table.rows[0];
+
+    expect(row.caseType.text).toBe("Workflow with spaces");
+    expect(row.caseType.href).toBe("/case-types/WF%20SPACE/cases");
   });
 });
 

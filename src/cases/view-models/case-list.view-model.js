@@ -11,8 +11,9 @@ export const createCaseListViewModel = ({
   request,
   assignedCaseId,
   noCasesMessage = "There are no cases",
+  linkCaseType = true,
 }) => {
-  const table = mapCasesToTable(page.data.cases, request.url);
+  const table = mapCasesToTable(page.data.cases, request.url, { linkCaseType });
   const { totalCount } = page.data.pagination;
   const searchValue = request.query.search || "";
 
@@ -169,13 +170,29 @@ const getLinkedHtml = (isLinked) => {
     : '<span class="govuk-visually-hidden">Case not linked</span>';
 };
 
+const createCaseTypeHref = (workflowCode) =>
+  workflowCode
+    ? `/case-types/${encodeURIComponent(workflowCode)}/cases`
+    : undefined;
+
+const createCaseTypeCell = (schemeName, workflowCode, linkCaseType) => {
+  const text = mapText(schemeName, workflowCode);
+  const href = linkCaseType ? createCaseTypeHref(workflowCode) : undefined;
+
+  return href ? { text, href } : { text };
+};
+
 const getApplicant = (payload) => payload?.answers?.applicant;
 
 const getBusinessName = (payload) => getApplicant(payload)?.business?.name;
 
 const getSbi = (payload) => payload?.identifiers?.sbi;
 
-export const mapCasesToTable = (cases, currentURL) => {
+export const mapCasesToTable = (
+  cases,
+  currentURL,
+  { linkCaseType = true } = {},
+) => {
   return {
     head: [
       { text: "Select" },
@@ -222,9 +239,7 @@ export const mapCasesToTable = (cases, currentURL) => {
         linked: {
           html: getLinkedHtml(hasLinkedCases),
         },
-        caseType: {
-          text: mapText(schemeName, workflowCode),
-        },
+        caseType: createCaseTypeCell(schemeName, workflowCode, linkCaseType),
         id: {
           href: `/cases/${_id}`,
           text: mapText(caseRef),

@@ -168,7 +168,7 @@ describe("createCaseListByTypeViewModel", () => {
     });
   });
 
-  it("preserves table data from the base view model", () => {
+  it("preserves table data from the base view model without linking case type", () => {
     const result = createCaseListByTypeViewModel({
       page: createMockPage(mockCases),
       request: mockRequest,
@@ -176,9 +176,9 @@ describe("createCaseListByTypeViewModel", () => {
     });
 
     expect(result.data.table.rows).toHaveLength(1);
-    expect(result.data.table.rows[0].caseType.text).toBe(
-      "Woodland Management Plan",
-    );
+    expect(result.data.table.rows[0].caseType).toEqual({
+      text: "Woodland Management Plan",
+    });
   });
 
   it("URL-encodes the caseType in formAction", () => {
