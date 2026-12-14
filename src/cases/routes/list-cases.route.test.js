@@ -514,6 +514,89 @@ describe("listCasesRoute", () => {
         "has been assigned to",
       );
     });
+
+    it("renders the Type cell as a govuk-link to the case type page on All cases", async () => {
+      findAllCasesUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const $ = load((await get()).result);
+      const typeLinks = $("tbody tr td:nth-child(3) a");
+
+      expect(typeLinks).toHaveLength(mockCases.length);
+      typeLinks.each((_, el) => {
+        const typeLink = $(el);
+
+        expect(typeLink.attr("href")).toBe(
+          "/case-types/frps-private-beta/cases",
+        );
+        expect(typeLink.clone().children().remove().end().text().trim()).toBe(
+          "frps-private-beta",
+        );
+        expect(typeLink.hasClass("govuk-link")).toBe(true);
+        expect(typeLink.hasClass("govuk-!-font-weight-bold")).toBe(false);
+        expect(typeLink.attr("target")).toBeUndefined();
+        expect(typeLink.find(".govuk-visually-hidden").text()).toContain(
+          "view all cases of this type",
+        );
+      });
+    });
+
+    it("renders the Type cell as a govuk-link on My cases", async () => {
+      findMyCasesUseCase.mockResolvedValue(createMockPage([mockCases[0]]));
+
+      const $ = load((await get("/cases?view=my-cases")).result);
+      const typeLink = $("tbody tr:first-child td:nth-child(3) a");
+
+      expect(typeLink).toHaveLength(1);
+      expect(typeLink.attr("href")).toBe("/case-types/frps-private-beta/cases");
+      expect(typeLink.clone().children().remove().end().text().trim()).toBe(
+        "frps-private-beta",
+      );
+      expect(typeLink.hasClass("govuk-link")).toBe(true);
+      expect(typeLink.hasClass("govuk-!-font-weight-bold")).toBe(false);
+      expect(typeLink.attr("target")).toBeUndefined();
+      expect(typeLink.find(".govuk-visually-hidden").text()).toContain(
+        "view all cases of this type",
+      );
+    });
+
+    it("uses schemeName for visible Type link text and workflowCode for href", async () => {
+      findAllCasesUseCase.mockResolvedValue(
+        createMockPage([
+          {
+            ...mockCases[0],
+            workflowCode: "woodland",
+            schemeName: "Woodland Management Plan",
+          },
+        ]),
+      );
+
+      const $ = load((await get()).result);
+      const typeLink = $("tbody tr:first-child td:nth-child(3) a");
+
+      expect(typeLink).toHaveLength(1);
+      expect(typeLink.attr("href")).toBe("/case-types/woodland/cases");
+      expect(typeLink.clone().children().remove().end().text().trim()).toBe(
+        "Woodland Management Plan",
+      );
+    });
+
+    it("renders the Type cell as plain text when workflowCode is missing", async () => {
+      findAllCasesUseCase.mockResolvedValue(
+        createMockPage([
+          {
+            ...mockCases[0],
+            workflowCode: undefined,
+            schemeName: "Woodland Management Plan",
+          },
+        ]),
+      );
+
+      const $ = load((await get()).result);
+      const typeCell = $("tbody tr:first-child td:nth-child(3)");
+
+      expect(typeCell.find("a")).toHaveLength(0);
+      expect(typeCell.text().trim()).toBe("Woodland Management Plan");
+    });
   });
 });
 

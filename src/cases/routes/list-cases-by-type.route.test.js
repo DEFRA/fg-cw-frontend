@@ -390,6 +390,16 @@ describe("listCasesByTypeRoute", () => {
       );
     });
 
+    it("renders the Type cell as plain text on the filtered case type page", async () => {
+      findCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const $ = load((await get("/case-types/woodland/cases")).result);
+      const typeCell = $("tbody tr:first-child td:nth-child(3)");
+
+      expect(typeCell.find("a")).toHaveLength(0);
+      expect(typeCell.text().trim()).toBe("Woodland Management Plan");
+    });
+
     it.each([
       [404, Boom.notFound("Not Found")],
       [403, Boom.forbidden("Forbidden")],

@@ -1,3 +1,4 @@
+import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import {
   DATE_FORMAT_SHORT_MONTH,
   formatDate,
@@ -169,6 +170,14 @@ const getLinkedHtml = (isLinked) => {
     : '<span class="govuk-visually-hidden">Case not linked</span>';
 };
 
+const createCaseTypeCell = (schemeName, workflowCode) => {
+  const text = mapText(schemeName, workflowCode);
+
+  return workflowCode
+    ? { text, href: createCaseTypeCasesPath(workflowCode) }
+    : { text };
+};
+
 const getApplicant = (payload) => payload?.answers?.applicant;
 
 const getBusinessName = (payload) => getApplicant(payload)?.business?.name;
@@ -222,9 +231,7 @@ export const mapCasesToTable = (cases, currentURL) => {
         linked: {
           html: getLinkedHtml(hasLinkedCases),
         },
-        caseType: {
-          text: mapText(schemeName, workflowCode),
-        },
+        caseType: createCaseTypeCell(schemeName, workflowCode),
         id: {
           href: `/cases/${_id}`,
           text: mapText(caseRef),

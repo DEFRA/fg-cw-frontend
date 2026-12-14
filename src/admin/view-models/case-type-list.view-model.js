@@ -1,3 +1,4 @@
+import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
 
 const PLACEHOLDER_NAME = "[Name]";
@@ -18,7 +19,7 @@ export const createCaseTypeListViewModel = ({ page, request }) => {
         rows: caseTypeList.map(({ code }) => ({
           code: {
             text: code,
-            href: `/case-types/${encodeURIComponent(code)}/cases`,
+            href: createCaseTypeCasesPath(code),
           },
           name: PLACEHOLDER_NAME,
           status: PLACEHOLDER_STATUS,

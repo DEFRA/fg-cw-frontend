@@ -104,7 +104,9 @@ exports[`listCasesRoute > returns a list of cases 1`] = `
   </div>
 </td>
       <td class="govuk-table__cell"><span class="govuk-visually-hidden">Case not linked</span></td>
-      <td class="govuk-table__cell">frps-private-beta</td>
+      <td class="govuk-table__cell">  <a href="/case-types/frps-private-beta/cases" class="govuk-link">frps-private-beta<span class="govuk-visually-hidden"> – view all cases of this type</span>
+  </a>
+</td>
       <td class="govuk-table__cell">  <a href="/cases/68495db5afe2d27b09b2ee47" class="govuk-link govuk-!-font-weight-bold">banana-123</a>
 </td>
       <td class="govuk-table__cell"></td>
@@ -127,7 +129,9 @@ exports[`listCasesRoute > returns a list of cases 1`] = `
   </div>
 </td>
       <td class="govuk-table__cell"><span class="govuk-visually-hidden">Case not linked</span></td>
-      <td class="govuk-table__cell">frps-private-beta</td>
+      <td class="govuk-table__cell">  <a href="/case-types/frps-private-beta/cases" class="govuk-link">frps-private-beta<span class="govuk-visually-hidden"> – view all cases of this type</span>
+  </a>
+</td>
       <td class="govuk-table__cell">  <a href="/cases/68495db5afe2d27b09b2ee99" class="govuk-link govuk-!-font-weight-bold">case-ref-2</a>
 </td>
       <td class="govuk-table__cell"></td>

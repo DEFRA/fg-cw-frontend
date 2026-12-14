@@ -1,4 +1,10 @@
+import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import { createCaseListViewModel } from "./case-list.view-model.js";
+
+const toUnlinkedCaseTypeRow = (row) => ({
+  ...row,
+  caseType: { text: row.caseType.text },
+});
 
 export const createCaseListByTypeViewModel = ({
   page,
@@ -15,7 +21,7 @@ export const createCaseListByTypeViewModel = ({
     noCasesMessage: "There are no cases for this case type",
   });
 
-  const formAction = `/case-types/${encodeURIComponent(caseType)}/cases`;
+  const formAction = createCaseTypeCasesPath(caseType);
   const title = `Cases \u2013 ${caseType}`;
 
   return {
@@ -27,7 +33,10 @@ export const createCaseListByTypeViewModel = ({
       formAction,
       view: base.data.view,
       viewLinks: base.data.viewLinks,
-      table: base.data.table,
+      table: {
+        head: base.data.table.head,
+        rows: base.data.table.rows.map(toUnlinkedCaseTypeRow),
+      },
       pagination: base.data.pagination,
       emptyState: base.data.emptyState,
       searchValue: base.data.searchValue,
