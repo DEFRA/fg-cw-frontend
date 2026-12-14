@@ -628,28 +628,6 @@ describe("table structure mapping", () => {
     expect(row.caseType).toEqual({ text: "grasslands" });
   });
 
-  it("omits case type href when linkCaseType is false", () => {
-    const mockCases = [
-      {
-        _id: "unlinked-type-case",
-        workflowCode: "woodland",
-        schemeName: "Woodland Management Plan",
-        currentStatus: "NEW",
-        assignedUser: null,
-      },
-    ];
-
-    const result = createCaseListViewModel({
-      page: createMockPage(mockCases),
-      request: mockRequest,
-      linkCaseType: false,
-    });
-
-    expect(result.data.table.rows[0].caseType).toEqual({
-      text: "Woodland Management Plan",
-    });
-  });
-
   it("URL-encodes the workflow code in the case type href", () => {
     const mockCases = [
       {

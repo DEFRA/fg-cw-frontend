@@ -1,3 +1,4 @@
+import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import {
   DATE_FORMAT_SHORT_MONTH,
   formatDate,
@@ -11,9 +12,8 @@ export const createCaseListViewModel = ({
   request,
   assignedCaseId,
   noCasesMessage = "There are no cases",
-  linkCaseType = true,
 }) => {
-  const table = mapCasesToTable(page.data.cases, request.url, { linkCaseType });
+  const table = mapCasesToTable(page.data.cases, request.url);
   const { totalCount } = page.data.pagination;
   const searchValue = request.query.search || "";
 
@@ -170,16 +170,12 @@ const getLinkedHtml = (isLinked) => {
     : '<span class="govuk-visually-hidden">Case not linked</span>';
 };
 
-const createCaseTypeHref = (workflowCode) =>
-  workflowCode
-    ? `/case-types/${encodeURIComponent(workflowCode)}/cases`
-    : undefined;
-
-const createCaseTypeCell = (schemeName, workflowCode, linkCaseType) => {
+const createCaseTypeCell = (schemeName, workflowCode) => {
   const text = mapText(schemeName, workflowCode);
-  const href = linkCaseType ? createCaseTypeHref(workflowCode) : undefined;
 
-  return href ? { text, href } : { text };
+  return workflowCode
+    ? { text, href: createCaseTypeCasesPath(workflowCode) }
+    : { text };
 };
 
 const getApplicant = (payload) => payload?.answers?.applicant;
@@ -188,11 +184,7 @@ const getBusinessName = (payload) => getApplicant(payload)?.business?.name;
 
 const getSbi = (payload) => payload?.identifiers?.sbi;
 
-export const mapCasesToTable = (
-  cases,
-  currentURL,
-  { linkCaseType = true } = {},
-) => {
+export const mapCasesToTable = (cases, currentURL) => {
   return {
     head: [
       { text: "Select" },
@@ -239,7 +231,7 @@ export const mapCasesToTable = (
         linked: {
           html: getLinkedHtml(hasLinkedCases),
         },
-        caseType: createCaseTypeCell(schemeName, workflowCode, linkCaseType),
+        caseType: createCaseTypeCell(schemeName, workflowCode),
         id: {
           href: `/cases/${_id}`,
           text: mapText(caseRef),

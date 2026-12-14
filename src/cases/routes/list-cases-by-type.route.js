@@ -1,3 +1,4 @@
+import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import { getFlashValue } from "../../common/helpers/flash-helpers.js";
 import { logger } from "../../common/logger.js";
 import {
@@ -20,7 +21,7 @@ export const listCasesByTypeRoute = {
     const view = resolveCaseListView(request.query);
 
     if ("search" in request.query && !request.query.search) {
-      const path = `/case-types/${encodeURIComponent(caseType)}/cases`;
+      const path = createCaseTypeCasesPath(caseType);
       return h.redirect(view ? `${path}?view=${view}` : path);
     }
 

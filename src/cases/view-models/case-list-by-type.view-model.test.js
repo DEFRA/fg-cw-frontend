@@ -168,7 +168,7 @@ describe("createCaseListByTypeViewModel", () => {
     });
   });
 
-  it("preserves table data from the base view model without linking case type", () => {
+  it("strips the case type href but preserves other row fields", () => {
     const result = createCaseListByTypeViewModel({
       page: createMockPage(mockCases),
       request: mockRequest,
@@ -176,9 +176,12 @@ describe("createCaseListByTypeViewModel", () => {
     });
 
     expect(result.data.table.rows).toHaveLength(1);
-    expect(result.data.table.rows[0].caseType).toEqual({
-      text: "Woodland Management Plan",
-    });
+
+    const row = result.data.table.rows[0];
+    expect(row.caseType).toEqual({ text: "Woodland Management Plan" });
+    expect(row.id).toEqual({ href: "/cases/case-1", text: "CASE-REF-001" });
+    expect(row.status).toEqual({ text: "New", theme: "INFO" });
+    expect(row.assignee).toEqual({ text: "Not assigned" });
   });
 
   it("URL-encodes the caseType in formAction", () => {
