@@ -1,29 +1,7 @@
-import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
-import { viewLinkDefinitions } from "./case-list.view-model.js";
-import { createCaseTypePageLinks } from "./case-type-page-links.js";
+import { createCaseTypeViewLinks } from "./case-type-page-links.js";
 
 const NOT_ASSIGNED = "Not assigned";
-
-const createCaseListViewHref = (casesPath, view) =>
-  view ? `${casesPath}?${new URLSearchParams({ view })}` : casesPath;
-
-const createViewLinks = (caseType, dedupePage) => {
-  const casesPath = createCaseTypeCasesPath(caseType);
-
-  return [
-    ...viewLinkDefinitions.map(({ view, text }) => ({
-      text,
-      href: createCaseListViewHref(casesPath, view),
-      active: false,
-    })),
-    ...createCaseTypePageLinks({
-      caseType,
-      pages: [dedupePage],
-      activePageId: dedupePage.id,
-    }),
-  ];
-};
 
 const toTableRow = (cells) => [
   ...cells.map((items) => ({ component: "container", items })),
@@ -42,7 +20,11 @@ export const createDedupeListViewModel = ({ page, request, caseType }) => {
     breadcrumbs: [],
     data: {
       description: content.description,
-      viewLinks: createViewLinks(caseType, page.data.page),
+      viewLinks: createCaseTypeViewLinks({
+        caseType,
+        pages: [page.data.page],
+        activePageId: page.data.page.id,
+      }),
       table: {
         component: "table",
         caption: title,

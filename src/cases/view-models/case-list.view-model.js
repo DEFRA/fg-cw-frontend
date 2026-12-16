@@ -24,7 +24,12 @@ export const createCaseListViewModel = ({
     breadcrumbs: [],
     data: {
       view,
-      viewLinks: createViewLinks({ view, totalCount, currentURL: request.url }),
+      viewLinks: createCaseListViewLinks({
+        path: request.url.pathname,
+        search: request.url.searchParams.get("search"),
+        view,
+        totalCount,
+      }),
       table,
       pagination: mapDataToPagination(page.data.pagination, request.url),
       emptyState: createEmptyState({
@@ -46,30 +51,36 @@ export const createCaseListViewModel = ({
   };
 };
 
-export const viewLinkDefinitions = [
+const viewLinkDefinitions = [
   { view: undefined, text: "All cases" },
   { view: MY_CASES_VIEW, text: "My cases" },
 ];
 
 // Switching view keeps only the search; cursor and sort belong to the old view.
-const createViewHref = (currentURL, view) => {
+const createViewHref = ({ path, search, view }) => {
   const params = new URLSearchParams();
-  const search = currentURL.searchParams.get("search");
 
   view && params.set("view", view);
   search && params.set("search", search);
 
-  return `${currentURL.pathname}${params.size ? "?" + params : ""}`;
+  return `${path}${params.size ? "?" + params : ""}`;
 };
 
 // Only the active view's count is known without a second backend call.
-const createViewLinks = ({ view, totalCount, currentURL }) =>
+// listShown is false on a page beside the case list, where no view is active.
+export const createCaseListViewLinks = ({
+  path,
+  search,
+  view,
+  totalCount,
+  listShown = true,
+}) =>
   viewLinkDefinitions.map((link) => {
-    const active = link.view === view;
+    const active = listShown && link.view === view;
 
     return {
       text: active ? `${link.text} (${totalCount})` : link.text,
-      href: createViewHref(currentURL, link.view),
+      href: createViewHref({ path, search, view: link.view }),
       active,
     };
   });
