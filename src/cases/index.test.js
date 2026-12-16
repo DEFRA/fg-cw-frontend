@@ -65,11 +65,11 @@ describe("cases", () => {
       },
       {
         method: "get",
-        path: "/case-types/{caseType}/{pageId}",
+        path: "/case-types/{caseType}/cases",
       },
       {
         method: "get",
-        path: "/case-types/{caseType}/cases",
+        path: "/case-types/{caseType}/{pageId}",
       },
       {
         method: "get",
@@ -102,6 +102,10 @@ describe("cases", () => {
       {
         method: "get",
         path: "/cases/{caseId}/agreement/{agreementRef}",
+      },
+      {
+        method: "get",
+        path: "/case-types/{caseType}/{pageId}/groups/{groupKey}",
       },
       {
         method: "get",

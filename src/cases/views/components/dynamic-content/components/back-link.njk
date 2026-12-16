@@ -1,0 +1,15 @@
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% macro defraBackLink(params) %}
+  {%- set classes = params.classes or '' %}
+  {%- set attributes = params.attributes or {} %}
+
+  {{
+    govukBackLink({
+      text: params.text,
+      href: params.href,
+      classes: classes,
+      attributes: attributes
+    })
+  }}
+{% endmacro %}

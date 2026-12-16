@@ -1,7 +1,7 @@
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
 import { createCaseTypeViewLinks } from "./case-type-page-links.js";
 
-const NOT_ASSIGNED = "Not assigned";
+export const NOT_ASSIGNED = "Not assigned";
 
 const toTableRow = (cells) => [
   ...cells.map((items) => ({ component: "container", items })),

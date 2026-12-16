@@ -1,0 +1,34 @@
+{% extends '../layouts/case-layout.njk' %}
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+{% from "components/dynamic-content/components/render-component.njk" import renderDefraComponent %}
+
+{% block contentMain %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <div
+        class="govuk-body app-case-list-page app-dedupe-group-page"
+        data-testid="app-page-body"
+      >
+        {{
+          mojSubNavigation({
+            label: "Case list views",
+            items: data.viewLinks
+          })
+        }}
+
+        {% for component in data.header %}
+          {{ renderDefraComponent(component) }}
+        {% endfor %}
+
+        <p class="govuk-body">
+          <span class="govuk-!-font-weight-bold"
+            >{{ data.assignedTo.label }}:</span
+          >
+          {{ data.assignedTo.value }}
+        </p>
+
+        {{ renderDefraComponent(data.table) }}
+      </div>
+    </div>
+  </div>
+{% endblock %}
