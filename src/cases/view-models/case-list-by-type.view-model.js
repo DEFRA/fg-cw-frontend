@@ -1,5 +1,6 @@
 import { createCaseTypeCasesPath } from "../../common/helpers/case-type-paths.js";
 import { createCaseListViewModel } from "./case-list.view-model.js";
+import { createCaseTypePageLinks } from "./case-type-page-links.js";
 
 const toUnlinkedCaseTypeRow = (row) => ({
   ...row,
@@ -32,7 +33,10 @@ export const createCaseListByTypeViewModel = ({
     data: {
       formAction,
       view: base.data.view,
-      viewLinks: base.data.viewLinks,
+      viewLinks: [
+        ...base.data.viewLinks,
+        ...createCaseTypePageLinks({ caseType, pages: page.data.pages }),
+      ],
       table: {
         head: base.data.table.head,
         rows: base.data.table.rows.map(toUnlinkedCaseTypeRow),

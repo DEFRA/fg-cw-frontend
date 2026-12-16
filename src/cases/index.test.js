@@ -65,6 +65,10 @@ describe("cases", () => {
       },
       {
         method: "get",
+        path: "/case-types/{caseType}/{pageId}",
+      },
+      {
+        method: "get",
         path: "/case-types/{caseType}/cases",
       },
       {

@@ -9,6 +9,7 @@ import {
   confirmStageOutcomeRoute,
   viewConfirmStageOutcomeRoute,
 } from "./routes/confirm-stage-outcome.route.js";
+import { dedupeListRoute } from "./routes/dedupe-list.route.js";
 import { getSecretWorkflowRoute } from "./routes/get-secret-workflow.route.js";
 import { getSecretRoute } from "./routes/get-secret.route.js";
 import { listCasesByTypeRoute } from "./routes/list-cases-by-type.route.js";
@@ -32,6 +33,7 @@ export const cases = {
       const routes = [
         ...agreementsProxyRoutes,
         listCasesByTypeRoute,
+        dedupeListRoute,
         listCasesRoute,
         reportRoute,
         pageActionRoute,

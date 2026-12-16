@@ -46,7 +46,7 @@ export const createCaseListViewModel = ({
   };
 };
 
-const viewLinkDefinitions = [
+export const viewLinkDefinitions = [
   { view: undefined, text: "All cases" },
   { view: MY_CASES_VIEW, text: "My cases" },
 ];
