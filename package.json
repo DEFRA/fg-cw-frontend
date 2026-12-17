@@ -85,7 +85,7 @@
     "nunjucks": "^3.2.4",
     "openid-client": "6.9.1",
     "pino": "^10.4.0",
-    "undici": "8.14.0"
+    "undici": "8.14.1"
   },
   "overrides": {
     "@defra/hapi-auth-oidc": {
