@@ -145,15 +145,21 @@ describe("dedupeGroupRoute", () => {
     ).toBe("Application checks");
   });
 
-  it("renders the back link before the sub navigation", async () => {
+  it("renders the back link before the main content and sub navigation", async () => {
     findDedupeGroupUseCase.mockResolvedValue(createMockPage());
 
     const { result } = await get(groupUrl);
-    const html = load(result)(".app-dedupe-group-page").html();
+    const $ = load(result);
+    const html = $("body").html();
     const backLinkIndex = html.indexOf("govuk-back-link");
     const subNavIndex = html.indexOf("moj-sub-navigation");
 
-    expect(backLinkIndex).toBeGreaterThan(-1);
+    const backLink = $("a.govuk-back-link");
+
+    expect($("#main-content a.govuk-back-link")).toHaveLength(0);
+    expect(
+      backLink.parent(".app-case-list-page").nextAll("#main-content"),
+    ).toHaveLength(1);
     expect(subNavIndex).toBeGreaterThan(-1);
     expect(backLinkIndex).toBeLessThan(subNavIndex);
   });
