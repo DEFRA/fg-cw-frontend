@@ -1,6 +1,8 @@
 import { findDedupeListUseCase } from "../use-cases/find-dedupe-list.use-case.js";
 import { createDedupeListViewModel } from "../view-models/dedupe-list.view-model.js";
 
+// The path and backend call are generic, but dedupe is the only page type so
+// far, so every page renders as a dedupe list until the view is chosen by type.
 export const dedupeListRoute = {
   method: "GET",
   path: "/case-types/{caseType}/{pageId}",
