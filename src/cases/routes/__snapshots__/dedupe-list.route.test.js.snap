@@ -1,0 +1,108 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dedupeListRoute > renders the groups of the page with a Who column 1`] = `
+"
+
+    
+
+
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <div class="govuk-body app-dedupe-list-page" data-testid="app-page-body">
+        <h1 class="govuk-heading-l">Application checks</h1>
+
+        <nav class="moj-sub-navigation" aria-label="Case list views">
+
+  <ul class="moj-sub-navigation__list">      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" href="/case-types/example-grant/cases">All cases</a>
+      </li>
+      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" href="/case-types/example-grant/cases?view=my-cases">My cases</a>
+      </li>
+      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" aria-current="page" href="/case-types/example-grant/application-checks">Application checks</a>
+      </li>
+</ul>
+
+</nav>
+
+
+        <p class="govuk-body">Applications made against a single business.</p>
+
+          
+    
+  
+        
+        
+
+  
+
+
+  <table class="govuk-table">
+  <caption class="govuk-table__caption govuk-visually-hidden">Application checks</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Checks</th>
+      <th scope="col" class="govuk-table__header">Who</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+      <a href="/case-types/example-grant/application-checks/groups/900000003" target="_self">
+    SBI 900000003
+  </a>
+
+
+      
+    
+  <p class="govuk-hint govuk-!-margin-bottom-0">4 applications, £328,000</p>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <span>Not assigned</span>
+
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+      <a href="/case-types/example-grant/application-checks/groups/900000002" target="_self">
+    SBI 900000002
+  </a>
+
+
+      
+    
+  <p class="govuk-hint govuk-!-margin-bottom-0">2 applications, £335,400</p>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <span>Not assigned</span>
+
+</td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+      </div>
+    </div>
+  </div>
+        "
+`;

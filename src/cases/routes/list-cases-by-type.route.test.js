@@ -323,6 +323,45 @@ describe("listCasesByTypeRoute", () => {
       expect($(".govuk-tabs")).toHaveLength(0);
     });
 
+    it("links to the type's pages after the case list views", async () => {
+      const page = createMockPage(mockCases);
+      page.data.pages = [
+        { id: "application-checks", title: "Application checks" },
+      ];
+      findCasesByTypeUseCase.mockResolvedValue(page);
+
+      const $ = load((await get("/case-types/woodland/cases")).result);
+
+      expect(viewLinksOf($)).toEqual([
+        {
+          text: "All cases (1)",
+          href: "/case-types/woodland/cases",
+          current: "page",
+        },
+        {
+          text: "My cases",
+          href: "/case-types/woodland/cases?view=my-cases",
+          current: null,
+        },
+        {
+          text: "Application checks",
+          href: "/case-types/woodland/application-checks",
+          current: null,
+        },
+      ]);
+    });
+
+    it("shows only the case list views when the type has no pages", async () => {
+      findCasesByTypeUseCase.mockResolvedValue(createMockPage(mockCases));
+
+      const $ = load((await get("/case-types/woodland/cases")).result);
+
+      expect(viewLinksOf($).map(({ text }) => text)).toEqual([
+        "All cases (1)",
+        "My cases",
+      ]);
+    });
+
     it("keeps the view in the search form and on sort and paging links", async () => {
       findMyCasesByTypeUseCase.mockResolvedValue(
         createMockPage(mockCases, { hasNextPage: true, endCursor: "next" }),

@@ -74,6 +74,26 @@ describe("createCaseListByTypeViewModel", () => {
     ]);
   });
 
+  it("links to each page of the case type after the case list views", () => {
+    const page = createMockPage(mockCases);
+    page.data.pages = [
+      { id: "application-checks", title: "Application checks" },
+    ];
+
+    const result = createCaseListByTypeViewModel({
+      page,
+      request: mockRequest,
+      caseType: "woodland",
+    });
+
+    expect(result.data.viewLinks.at(-1)).toEqual({
+      text: "Application checks",
+      href: "/case-types/woodland/application-checks",
+      active: false,
+    });
+    expect(result.data.viewLinks).toHaveLength(3);
+  });
+
   it("marks My cases active on the my-cases view", () => {
     const result = createCaseListByTypeViewModel({
       page: createMockPage(mockCases),
