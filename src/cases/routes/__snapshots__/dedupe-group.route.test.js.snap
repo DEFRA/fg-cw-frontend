@@ -10,6 +10,13 @@ exports[`dedupeGroupRoute > renders the group with its header, Assigned to line 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       <div class="govuk-body app-case-list-page app-dedupe-group-page" data-testid="app-page-body">
+          
+    
+  <a href="/case-types/example-grant/application-checks" class="govuk-back-link">Back to application checks</a>
+
+
+
+
         <nav class="moj-sub-navigation" aria-label="Case list views">
 
   <ul class="moj-sub-navigation__list">      <li class="moj-sub-navigation__item">
@@ -24,12 +31,6 @@ exports[`dedupeGroupRoute > renders the group with its header, Assigned to line 
 </ul>
 
 </nav>
-
-
-          
-    
-  <a href="/case-types/example-grant/application-checks" class="govuk-back-link">Back to application checks</a>
-
 
 
           
@@ -85,7 +86,7 @@ exports[`dedupeGroupRoute > renders the group with its header, Assigned to line 
   <div class="defra-container">
       
     
-  <span>E:513820</span>
+  <span>E:100200</span>
 
 
       
@@ -93,7 +94,7 @@ exports[`dedupeGroupRoute > renders the group with its header, Assigned to line 
 
       
     
-  <span>N:124460</span>
+  <span>N:300400</span>
 
 
   </div>
@@ -141,7 +142,7 @@ exports[`dedupeGroupRoute > renders the group with its header, Assigned to line 
   <div class="defra-container">
       
     
-  <span>E:511580</span>
+  <span>E:100500</span>
 
 
       
@@ -149,7 +150,7 @@ exports[`dedupeGroupRoute > renders the group with its header, Assigned to line 
 
       
     
-  <span>N:131260</span>
+  <span>N:300600</span>
 
 
   </div>

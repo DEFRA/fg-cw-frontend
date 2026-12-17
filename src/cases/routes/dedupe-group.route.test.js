@@ -31,6 +31,8 @@ const row = ({ caseRef, id, easting, northing, grant, status, theme }) => [
   [{ component: "status", text: status, theme }],
 ];
 
+// Fake grid references — no real coordinates in test fixtures.
+
 const createMockPage = () => ({
   header: { navItems: [] },
   data: {
@@ -51,8 +53,8 @@ const createMockPage = () => ({
         row({
           caseRef: "CASE-1",
           id: "1",
-          easting: 513820,
-          northing: 124460,
+          easting: 100200,
+          northing: 300400,
           grant: "£68,900",
           status: "Application received",
           theme: "NEUTRAL",
@@ -60,8 +62,8 @@ const createMockPage = () => ({
         row({
           caseRef: "CASE-2",
           id: "2",
-          easting: 511580,
-          northing: 131260,
+          easting: 100500,
+          northing: 300600,
           grant: "£80,000",
           status: "In review",
           theme: "INFO",
@@ -143,6 +145,19 @@ describe("dedupeGroupRoute", () => {
     ).toBe("Application checks");
   });
 
+  it("renders the back link before the sub navigation", async () => {
+    findDedupeGroupUseCase.mockResolvedValue(createMockPage());
+
+    const { result } = await get(groupUrl);
+    const html = load(result)(".app-dedupe-group-page").html();
+    const backLinkIndex = html.indexOf("govuk-back-link");
+    const subNavIndex = html.indexOf("moj-sub-navigation");
+
+    expect(backLinkIndex).toBeGreaterThan(-1);
+    expect(subNavIndex).toBeGreaterThan(-1);
+    expect(backLinkIndex).toBeLessThan(subNavIndex);
+  });
+
   it("shows page not found for an unknown group", async () => {
     findDedupeGroupUseCase.mockRejectedValue(Boom.notFound("Not Found"));
 
@@ -165,18 +180,20 @@ describe("dedupeGroupRoute", () => {
     );
   });
 
-  it("passes a compound group key decoded", async () => {
+  it("passes a compound group key decoded once by the route", async () => {
     findDedupeGroupUseCase.mockResolvedValue(createMockPage());
 
+    // The backend builds the link with one extra encode, so the browser sends
+    // 900000001_A%252F1 which Hapi decodes to 900000001_A%2F1.
     await get(
-      "/case-types/example-grant/application-checks/groups/900000001_A%2F1",
+      "/case-types/example-grant/application-checks/groups/900000001_A%252F1",
     );
 
     expect(findDedupeGroupUseCase).toHaveBeenCalledWith(
       expect.anything(),
       "example-grant",
       "application-checks",
-      "900000001_A/1",
+      "900000001_A%2F1",
     );
   });
 

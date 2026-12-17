@@ -11,6 +11,8 @@ const backLink = {
   href: "/case-types/example-grant/application-checks",
 };
 
+const heading = { component: "heading", text: "Check SBI 900000001" };
+
 const cell = [{ component: "url", text: "CASE-1", href: "/cases/1" }];
 
 const createMockPage = (header) => ({
@@ -24,9 +26,7 @@ const createMockPage = (header) => ({
   },
 });
 
-const create = (
-  header = [backLink, { component: "heading", text: "Check SBI 900000001" }],
-) =>
+const create = (header = [backLink, heading]) =>
   createDedupeGroupViewModel({
     page: createMockPage(header),
     request,
@@ -51,14 +51,15 @@ describe("createDedupeGroupViewModel", () => {
     expect(create([backLink]).pageHeading).toBe("Application checks");
   });
 
-  it("passes the header through and adds the Assigned to placeholder", () => {
+  it("splits back links from the rest of the header", () => {
     const result = create();
 
-    expect(result.data.header).toEqual([
-      backLink,
-      { component: "heading", text: "Check SBI 900000001" },
-    ]);
-    expect(result.data.assignedTo).toEqual({
+    expect(result.data.backLinks).toEqual([backLink]);
+    expect(result.data.header).toEqual([heading]);
+  });
+
+  it("adds the Assigned to placeholder", () => {
+    expect(create().data.assignedTo).toEqual({
       label: "Assigned to",
       value: "Not assigned",
     });

@@ -15,6 +15,10 @@ export const findDedupeList = async (authContext, caseType, pageId) => {
   return payload;
 };
 
+// The key arrives already URI-encoded once (from the group link the backend
+// built). It is encoded again here so the backend route parameter decodes it
+// back to the same value: browser → frontend route (decodes once) → this
+// function (encodes once) → backend route (decodes once) → use case.
 export const findDedupeGroup = async (
   authContext,
   caseType,

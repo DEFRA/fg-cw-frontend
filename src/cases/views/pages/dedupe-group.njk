@@ -9,6 +9,10 @@
         class="govuk-body app-case-list-page app-dedupe-group-page"
         data-testid="app-page-body"
       >
+        {% for component in data.backLinks %}
+          {{ renderDefraComponent(component) }}
+        {% endfor %}
+
         {{
           mojSubNavigation({
             label: "Case list views",

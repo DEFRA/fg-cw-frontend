@@ -1,10 +1,9 @@
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
 import { createCaseTypeViewLinks } from "./case-type-page-links.js";
-
-export const NOT_ASSIGNED = "Not assigned";
+import { NOT_ASSIGNED, toContainerCells } from "./dedupe-table.js";
 
 const toTableRow = (cells) => [
-  ...cells.map((items) => ({ component: "container", items })),
+  ...toContainerCells(cells),
   { component: "text", text: NOT_ASSIGNED },
 ];
 
