@@ -14,6 +14,7 @@
 {% from "./line-break.njk" import defraLineBreak %}
 {% from "./warning-text.njk" import defraWarningText %}
 {% from "./alert.njk" import defraAlert %}
+{% from "./back-link.njk" import defraBackLink %}
 
 {% macro renderDefraComponent(params) %}
   {%- set component = params.component or 'text' %}
@@ -50,5 +51,7 @@
     {{ defraWarningText(params) }}
   {% elif component == "alert" %}
     {{ defraAlert(params) }}
+  {% elif component == "back-link" %}
+    {{ defraBackLink(params) }}
   {% endif %}
 {% endmacro %}

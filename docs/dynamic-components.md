@@ -1169,6 +1169,34 @@ When `$.tags` is `["organic", "upland", "woodland"]`, this creates 3 paragraph c
 
 ---
 
+### 17. Back Link Component
+
+**Purpose**: A link back to the previous page, placed above the page heading, using the GOV.UK back link component
+
+```
+{
+  "component": "back-link",
+  "text": "Back to application checks",
+  "href": "/case-types/water-management/application-checks"
+}
+```
+
+**Parameters**:
+
+- `text` (required): Link text (automatically escaped for security)
+- `href` (required): The address to link back to
+- `classes` (optional): Additional CSS classes
+- `attributes` (optional): Object of additional HTML attributes
+
+**Output**: `<a href="..." class="govuk-back-link">...</a>`
+
+**Usage Notes**:
+
+- Use once per page, before the main heading
+- The backend resolves `href` from the workflow config, for example `$.listHref` on a dedupe group page
+
+---
+
 ### GOV.UK Design System Reference
 
 For complete styling options, refer to the [GOV.UK Design System Styles](https://design-system.service.gov.uk/styles/).

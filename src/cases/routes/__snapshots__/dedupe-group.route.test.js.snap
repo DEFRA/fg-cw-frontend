@@ -1,0 +1,185 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dedupeGroupRoute > renders the group with its header, Assigned to line and table 1`] = `
+"
+
+    
+
+
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <div class="govuk-body app-case-list-page app-dedupe-group-page" data-testid="app-page-body">
+        <nav class="moj-sub-navigation" aria-label="Case list views">
+
+  <ul class="moj-sub-navigation__list">      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" href="/case-types/example-grant/cases">All cases</a>
+      </li>
+      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" href="/case-types/example-grant/cases?view=my-cases">My cases</a>
+      </li>
+      <li class="moj-sub-navigation__item">
+        <a class="moj-sub-navigation__link" aria-current="page" href="/case-types/example-grant/application-checks">Application checks</a>
+      </li>
+</ul>
+
+</nav>
+
+
+          
+    
+  <h1 class="govuk-heading-xl ">
+    Check SBI 900000001
+  </h1>
+
+
+
+        <p class="govuk-body">
+          <span class="govuk-!-font-weight-bold">Assigned to:</span>
+          Not assigned
+        </p>
+
+        
+    
+  
+        
+        
+        
+        
+
+  
+
+
+  <table class="govuk-table">
+  <caption class="govuk-table__caption govuk-visually-hidden">Check SBI 900000001</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Case ID</th>
+      <th scope="col" class="govuk-table__header">Location</th>
+      <th scope="col" class="govuk-table__header">Grant value</th>
+      <th scope="col" class="govuk-table__header">Status</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+      <a href="/cases/1" target="_self">
+    CASE-1
+  </a>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+    
+  <span>E:100200</span>
+
+
+      
+    <br>
+
+      
+    
+  <span>N:300400</span>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+    
+  <span>£68,900</span>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+        <strong class="govuk-tag govuk-tag--grey">
+  Application received
+</strong>
+
+
+  </div>
+
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+      <a href="/cases/2" target="_self">
+    CASE-2
+  </a>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+    
+  <span>E:100500</span>
+
+
+      
+    <br>
+
+      
+    
+  <span>N:300600</span>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+    
+  <span>£80,000</span>
+
+
+  </div>
+
+</td>
+      <td class="govuk-table__cell">
+    
+  <div class="defra-container">
+      
+        <strong class="govuk-tag govuk-tag--blue">
+  In review
+</strong>
+
+
+  </div>
+
+</td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+      </div>
+    </div>
+  </div>
+        "
+`;

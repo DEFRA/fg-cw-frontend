@@ -18,6 +18,10 @@
   margin-inline: auto;
 }
 
+.app-dedupe-group-page .govuk-table__header {
+  white-space: nowrap;
+}
+
 .case-tabs {
   .govuk-table {
     width: 100%;

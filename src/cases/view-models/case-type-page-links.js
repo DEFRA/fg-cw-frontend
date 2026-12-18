@@ -11,7 +11,10 @@ const createCaseTypePageLinks = ({ caseType, pages = [], activePageId }) =>
     active: id === activePageId,
   }));
 
-// The tabs for a case type: its case list views, then its pages.
+// The tabs for a case type: its case list views, then its pages. A page only
+// gets a tab when it is passed in: the case list passes every page it may see,
+// but the dedupe pages pass only their own, as their responses do not carry the
+// page links yet, so another page's tab is missing there.
 export const createCaseTypeViewLinks = ({
   caseType,
   pages,

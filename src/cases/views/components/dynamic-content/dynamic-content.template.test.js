@@ -1342,6 +1342,39 @@ describe("dynamic-content template", () => {
     expect(result).toContain("<br />");
   });
 
+  test("renders back-link component with its text and href", () => {
+    const params = [
+      {
+        component: "back-link",
+        text: "Back to application checks",
+        href: "/case-types/example-grant/application-checks",
+      },
+    ];
+
+    const $ = load(render("dynamic-content", params));
+    const link = $("a.govuk-back-link");
+
+    expect(link.text().trim()).toBe("Back to application checks");
+    expect(link.attr("href")).toBe(
+      "/case-types/example-grant/application-checks",
+    );
+  });
+
+  test("renders back-link component with custom classes", () => {
+    const params = [
+      {
+        component: "back-link",
+        text: "Back",
+        href: "/back",
+        classes: "govuk-!-margin-top-0",
+      },
+    ];
+
+    const $ = load(render("dynamic-content", params));
+
+    expect($("a").attr("class")).toBe("govuk-back-link govuk-!-margin-top-0");
+  });
+
   test("renders line-break component within container for layout control", () => {
     const params = [
       {
