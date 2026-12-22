@@ -1234,8 +1234,8 @@ When `$.tags` is `["organic", "upland", "woodland"]`, this creates 3 paragraph c
 
 **Usage Notes**:
 
-- The table scrolls sideways when its columns don't fit, with the label column kept in view
-- The label column is 17.5rem wide and each column 40rem, with a divider between columns
+- The table scrolls sideways when its columns don't fit. From the tablet breakpoint up, the label column is kept in view
+- The label column is 17.5rem wide and each column 40rem, with a divider between columns. Below the tablet breakpoint every column is 15rem and the label column scrolls with the rest, so it doesn't cover the answers on a small screen or at 400% zoom
 - A cell with no lines shows `emptyValue` in the secondary text colour
 - The empty cells beside a section title carry on the column dividers and are hidden from screen readers
 - The region takes keyboard focus (`tabindex="0"`) so keyboard users can scroll it; the focus box shows only for keyboard focus

@@ -28,25 +28,35 @@
   overflow-wrap: anywhere;
 }
 
-// The label column stays in view while the answers scroll sideways under it,
-// so it needs a background to hide them.
+// From tablet up, the label column stays in view while the answers scroll
+// sideways under it, so it needs a background to hide them. On a narrower
+// screen, or zoomed in to 400%, it would cover the answers, so it scrolls away
+// with them.
 .app-comparison-table__label {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  width: 17.5rem;
+  width: 15rem;
   padding-right: govuk-spacing(6);
   border-right: 1px solid govuk-functional-colour(text);
-  background-color: govuk-functional-colour(body-background);
+
+  @include govuk-media-query($from: tablet) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 17.5rem;
+    background-color: govuk-functional-colour(body-background);
+  }
 }
 
 // Qualified so the last column keeps its right padding, which GOV.UK tables
 // remove.
 .app-comparison-table__table .app-comparison-table__column,
 .app-comparison-table__table .app-comparison-table__value {
-  width: 40rem;
+  width: 15rem;
   padding-right: govuk-spacing(6);
   padding-left: govuk-spacing(6);
+
+  @include govuk-media-query($from: tablet) {
+    width: 40rem;
+  }
 }
 
 .app-comparison-table__column {
