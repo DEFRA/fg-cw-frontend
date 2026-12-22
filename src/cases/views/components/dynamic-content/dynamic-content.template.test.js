@@ -1375,6 +1375,190 @@ describe("dynamic-content template", () => {
     expect($("a").attr("class")).toBe("govuk-back-link govuk-!-margin-top-0");
   });
 
+  describe("comparison-table component", () => {
+    const comparisonTable = (overrides = {}) => [
+      {
+        component: "comparison-table",
+        caption: "Applications for SBI 900000001, one column for each case ID",
+        emptyValue: "Not asked",
+        columns: [{ text: "Case CASE-1" }, { text: "Case CASE-2" }],
+        sections: [
+          {
+            title: "Project location",
+            rows: [
+              { label: "Easting", values: [[100200], []] },
+              {
+                label: "Where the water will come from",
+                values: [["Rainwater harvesting", "Borehole <b>"], []],
+              },
+            ],
+          },
+          {
+            title: "Items and estimated cost",
+            rows: [{ label: "Grant", values: [["£68,900"], ["£80,000"]] }],
+          },
+        ],
+        ...overrides,
+      },
+    ];
+
+    const texts = ($, selector) =>
+      $(selector)
+        .map((_, el) => $(el).text().trim())
+        .get();
+
+    test("renders a column header per column", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+
+      expect(texts($, "thead th[scope=col]")).toEqual([
+        "Case CASE-1",
+        "Case CASE-2",
+      ]);
+      expect($("thead td").text().trim()).toBe("");
+    });
+
+    test("renders each section as a row group headed by its title", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+
+      expect($("tbody")).toHaveLength(2);
+      expect(texts($, "tbody th[scope=rowgroup]")).toEqual([
+        "Project location",
+        "Items and estimated cost",
+      ]);
+    });
+
+    test("hides the empty cells beside a section title from screen readers", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+
+      expect(texts($, ".app-comparison-table__section td")).toEqual([
+        "",
+        "",
+        "",
+        "",
+      ]);
+      expect(
+        $(".app-comparison-table__section td:not([aria-hidden=true])"),
+      ).toHaveLength(0);
+      expect(
+        $("tr:not(.app-comparison-table__section) td[aria-hidden]"),
+      ).toHaveLength(0);
+    });
+
+    test("renders each row label as a header for its row", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+
+      expect(texts($, "tbody th[scope=row]")).toEqual([
+        "Easting",
+        "Where the water will come from",
+        "Grant",
+      ]);
+    });
+
+    test("renders a hidden caption and a focusable region named by it", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+      const region = $(".app-comparison-table");
+
+      expect(region.attr("role")).toBe("region");
+      expect(region.attr("tabindex")).toBe("0");
+      expect(region.attr("aria-label")).toBe(
+        "Applications for SBI 900000001, one column for each case ID",
+      );
+      expect($("caption").attr("class")).toContain("govuk-visually-hidden");
+      expect($("caption").text().trim()).toBe(
+        "Applications for SBI 900000001, one column for each case ID",
+      );
+    });
+
+    test("renders each line of a value on its own line, escaped", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+      const cells = $("tbody tr")
+        .eq(2)
+        .find("td")
+        .map((_, el) => $(el).html().trim())
+        .get();
+
+      expect(cells).toEqual([
+        "Rainwater harvesting<br>Borehole &lt;b&gt;",
+        "Not asked",
+      ]);
+    });
+
+    test("renders the empty value for a value with no lines, marked as empty", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+      const cells = $("tbody tr").eq(1).find("td");
+
+      expect(cells.map((_, el) => $(el).text().trim()).get()).toEqual([
+        "100200",
+        "Not asked",
+      ]);
+      expect(
+        cells
+          .map((_, el) => $(el).hasClass("app-comparison-table__value--empty"))
+          .get(),
+      ).toEqual([false, true]);
+    });
+
+    test("adds custom classes to the region", () => {
+      const $ = load(
+        render("dynamic-content", comparisonTable({ classes: "app-wide" })),
+      );
+
+      expect($("div[role=region]").attr("class")).toBe(
+        "app-comparison-table app-wide",
+      );
+    });
+
+    test("renders no caption, and still names the region, when it has no caption", () => {
+      const $ = load(
+        render("dynamic-content", comparisonTable({ caption: undefined })),
+      );
+
+      expect($("caption")).toHaveLength(0);
+      expect($(".app-comparison-table").attr("aria-label")).toBe(
+        "Comparison table",
+      );
+    });
+
+    test("renders a row nobody answered, with the empty value in every column", () => {
+      const $ = load(
+        render(
+          "dynamic-content",
+          comparisonTable({
+            sections: [
+              {
+                title: "Project location",
+                rows: [{ label: "Northing", values: [[], []] }],
+              },
+            ],
+          }),
+        ),
+      );
+
+      expect(texts($, "tbody th[scope=row]")).toEqual(["Northing"]);
+      expect(texts($, ".app-comparison-table__value")).toEqual([
+        "",
+        "",
+        "Not asked",
+        "Not asked",
+      ]);
+    });
+
+    test("renders only the section titles when there are no columns", () => {
+      const $ = load(
+        render(
+          "dynamic-content",
+          comparisonTable({
+            columns: [],
+            sections: [{ title: "Project location", rows: [] }],
+          }),
+        ),
+      );
+
+      expect(texts($, "th[scope=rowgroup]")).toEqual(["Project location"]);
+      expect($("tbody td")).toHaveLength(0);
+    });
+  });
+
   test("renders line-break component within container for layout control", () => {
     const params = [
       {

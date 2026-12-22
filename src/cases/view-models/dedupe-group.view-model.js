@@ -1,9 +1,7 @@
 import { createHeaderViewModel } from "../../common/view-models/header.view-model.js";
 import { createCaseTypeViewLinks } from "./case-type-page-links.js";
+import { findHeading } from "./dedupe-heading.js";
 import { NOT_ASSIGNED, toContainerCells } from "./dedupe-table.js";
-
-const findHeading = (header, fallback) =>
-  header.find(({ component }) => component === "heading")?.text ?? fallback;
 
 export const createDedupeGroupViewModel = ({ page, request, caseType }) => {
   const { header, assignedToLabel, table } = page.data;

@@ -1197,6 +1197,53 @@ When `$.tags` is `["organic", "upland", "woodland"]`, this creates 3 paragraph c
 
 ---
 
+### 18. Comparison Table Component
+
+**Purpose**: Shows items side by side, one column each, with labelled rows grouped into sections. Used on a dedupe group's Compare page, one column per application
+
+```
+{
+  "component": "comparison-table",
+  "caption": "Applications for SBI 900000001, one column for each case ID",
+  "emptyValue": "Not asked",
+  "columns": [{ "text": "Case CASE-1" }, { "text": "Case CASE-2" }],
+  "sections": [
+    {
+      "title": "Water source",
+      "rows": [
+        {
+          "label": "Where the water will come from",
+          "values": [["Rainwater harvesting", "Borehole"], []]
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Parameters**:
+
+- `columns` (required): The column headings, each `{ "text": "..." }`
+- `sections` (required): Each with a `title` and `rows`; each row has a `label` and `values`, one per column
+- `values`: Each value is a list of lines, shown one per line; an empty list shows `emptyValue`
+- `caption` (optional): Hidden caption for screen readers, also the name of the scrolling region, which is "Comparison table" without one
+- `emptyValue` (optional): What a cell with no lines shows, for example "Not asked"
+- `classes` (optional): Additional CSS classes on the scrolling region
+
+**Output**: A `govuk-table` inside a focusable `div.app-comparison-table` region, with `<th scope="col">` column headings, a `<tbody>` per section headed by `<th scope="rowgroup">`, and `<th scope="row">` row labels
+
+**Usage Notes**:
+
+- The table scrolls sideways when its columns don't fit. From the tablet breakpoint up, the label column is kept in view
+- The label column is 17.5rem wide and each column 40rem, with a divider between columns. Below the tablet breakpoint every column is 15rem and the label column scrolls with the rest, so it doesn't cover the answers on a small screen or at 400% zoom
+- A cell with no lines shows `emptyValue` in the secondary text colour
+- The empty cells beside a section title carry on the column dividers and are hidden from screen readers
+- The region takes keyboard focus (`tabindex="0"`) so keyboard users can scroll it; the focus box shows only for keyboard focus
+- All text is escaped
+- The backend resolves `columns` and `values` from the workflow config (`columnsRef`, `columnHeading`, and each row's `text` and `format`); see the backend's `docs/WORKFLOW_COMPONENTS.md`
+
+---
+
 ### GOV.UK Design System Reference
 
 For complete styling options, refer to the [GOV.UK Design System Styles](https://design-system.service.gov.uk/styles/).

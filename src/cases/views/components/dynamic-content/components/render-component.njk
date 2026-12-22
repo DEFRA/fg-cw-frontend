@@ -15,6 +15,7 @@
 {% from "./warning-text.njk" import defraWarningText %}
 {% from "./alert.njk" import defraAlert %}
 {% from "./back-link.njk" import defraBackLink %}
+{% from "./comparison-table.njk" import defraComparisonTable %}
 
 {% macro renderDefraComponent(params) %}
   {%- set component = params.component or 'text' %}
@@ -53,5 +54,7 @@
     {{ defraAlert(params) }}
   {% elif component == "back-link" %}
     {{ defraBackLink(params) }}
+  {% elif component == "comparison-table" %}
+    {{ defraComparisonTable(params) }}
   {% endif %}
 {% endmacro %}

@@ -1,0 +1,81 @@
+{#
+  The region can take keyboard focus so that a keyboard user can scroll a table
+  wider than the page. The first column stays in view while the rest scroll.
+#}
+{% macro defraComparisonTable(params) %}
+  {%- set columns = params.columns or [] %}
+  {%- set sections = params.sections or [] %}
+  {%- set caption = params.caption or '' %}
+  {%- set emptyValue = params.emptyValue or '' %}
+  {%- set classes = ('app-comparison-table ' + (params.classes or '')) | trim %}
+
+  <div
+    class="{{ classes }}"
+    role="region"
+    aria-label="{{ caption or 'Comparison table' }}"
+    tabindex="0"
+  >
+    <table class="govuk-table app-comparison-table__table">
+      {% if caption %}
+        <caption class="govuk-table__caption govuk-visually-hidden">
+          {{ caption }}
+        </caption>
+      {% endif %}
+      <thead class="govuk-table__head app-comparison-table__head">
+        <tr class="govuk-table__row">
+          <td class="govuk-table__header app-comparison-table__label"></td>
+          {% for column in columns %}
+            <th
+              scope="col"
+              class="govuk-table__header app-comparison-table__column"
+            >
+              {{ column.text }}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      {% for section in sections %}
+        <tbody class="govuk-table__body">
+          <tr class="govuk-table__row app-comparison-table__section">
+            <th
+              scope="rowgroup"
+              class="govuk-table__header app-comparison-table__label"
+            >
+              {{ section.title }}
+            </th>
+            {% for column in columns %}
+              <td
+                class="govuk-table__cell app-comparison-table__value"
+                aria-hidden="true"
+              ></td>
+            {% endfor %}
+          </tr>
+          {% for row in section.rows %}
+            <tr class="govuk-table__row">
+              <th
+                scope="row"
+                class="govuk-table__header app-comparison-table__label"
+              >
+                {{ row.label }}
+              </th>
+              {% for lines in row.values %}
+                <td
+                  class="govuk-table__cell app-comparison-table__value{{ '' if lines.length else ' app-comparison-table__value--empty' }}"
+                >
+                  {%- if lines.length %}
+                    {%- for line in lines %}
+                      {{- line -}}
+                      {%- if not loop.last %}<br />{% endif %}
+                    {%- endfor %}
+                  {%- else %}
+                    {{- emptyValue -}}
+                  {%- endif -%}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      {% endfor %}
+    </table>
+  </div>
+{% endmacro %}
