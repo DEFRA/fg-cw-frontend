@@ -34,7 +34,7 @@ exports[`dedupeCompareRoute > renders the comparison with its caption, heading, 
         <caption class="govuk-table__caption govuk-visually-hidden">
           Applications for SBI 900000001, one column for each case ID
         </caption>
-      <thead class="govuk-table__head">
+      <thead class="govuk-table__head app-comparison-table__head">
         <tr class="govuk-table__row">
           <td class="govuk-table__header app-comparison-table__label"></td>
             <th scope="col" class="govuk-table__header app-comparison-table__column">
@@ -65,7 +65,7 @@ exports[`dedupeCompareRoute > renders the comparison with its caption, heading, 
                 Northing
               </th>
                 <td class="govuk-table__cell app-comparison-table__value">300400</td>
-                <td class="govuk-table__cell app-comparison-table__value">Not asked</td>
+                <td class="govuk-table__cell app-comparison-table__value app-comparison-table__value--empty">Not asked</td>
             </tr>
         </tbody>
         <tbody class="govuk-table__body">
@@ -81,7 +81,7 @@ exports[`dedupeCompareRoute > renders the comparison with its caption, heading, 
                 Where the water will come from
               </th>
                 <td class="govuk-table__cell app-comparison-table__value">Rainwater harvesting<br>Borehole</td>
-                <td class="govuk-table__cell app-comparison-table__value">Not asked</td>
+                <td class="govuk-table__cell app-comparison-table__value app-comparison-table__value--empty">Not asked</td>
             </tr>
         </tbody>
     </table>

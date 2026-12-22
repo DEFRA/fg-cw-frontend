@@ -1472,16 +1472,19 @@ describe("dynamic-content template", () => {
       ]);
     });
 
-    test("renders the empty value for a value with no lines", () => {
+    test("renders the empty value for a value with no lines, marked as empty", () => {
       const $ = load(render("dynamic-content", comparisonTable()));
+      const cells = $("tbody tr").eq(1).find("td");
 
+      expect(cells.map((_, el) => $(el).text().trim()).get()).toEqual([
+        "100200",
+        "Not asked",
+      ]);
       expect(
-        $("tbody tr")
-          .eq(1)
-          .find("td")
-          .map((_, el) => $(el).text().trim())
+        cells
+          .map((_, el) => $(el).hasClass("app-comparison-table__value--empty"))
           .get(),
-      ).toEqual(["100200", "Not asked"]);
+      ).toEqual([false, true]);
     });
 
     test("adds custom classes to the region", () => {
