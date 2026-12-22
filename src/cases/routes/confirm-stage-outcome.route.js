@@ -7,6 +7,7 @@ import {
   clearPendingStageOutcomeConfirmation,
   getPendingStageOutcomeConfirmation,
 } from "../../common/helpers/pending-stage-outcome-confirmation-helpers.js";
+import { flashStageOutcomeProblem } from "../../common/helpers/stage-outcome-problem-helpers.js";
 import { logger } from "../../common/logger.js";
 import { findCaseByIdUseCase } from "../use-cases/find-case-by-id.use-case.js";
 import { updateStageOutcomeUseCase } from "../use-cases/update-stage-outcome.use-case.js";
@@ -53,14 +54,14 @@ const submitConfirmation = async (
   { caseId, actionCode, confirmation, comment },
 ) => {
   if (!confirmation) {
-    return createConfirmationRequiredErrors();
+    return { errors: createConfirmationRequiredErrors() };
   }
 
   if (confirmation !== "yes") {
-    return undefined;
+    return {};
   }
 
-  const { errors } = await updateStageOutcomeUseCase(authContext, {
+  const { errors, problem } = await updateStageOutcomeUseCase(authContext, {
     caseId,
     actionData: {
       actionCode,
@@ -69,7 +70,7 @@ const submitConfirmation = async (
     },
   });
 
-  return errors;
+  return { errors, problem };
 };
 
 const redirectBackWithErrors = (
@@ -160,7 +161,7 @@ export const confirmStageOutcomeRoute = {
     }
 
     const comment = getPendingComment(pendingConfirmation);
-    const errors = await submitConfirmation(authContext, {
+    const { errors, problem } = await submitConfirmation(authContext, {
       caseId,
       actionCode,
       confirmation,
@@ -177,6 +178,14 @@ export const confirmStageOutcomeRoute = {
     }
 
     clearPendingStageOutcomeConfirmation(request, { caseId, actionCode });
+
+    // Back on the case page the caseworker can see why and choose again.
+    if (problem) {
+      flashStageOutcomeProblem(request, {
+        problem,
+        formData: { actionCode, [`${actionCode}-comment`]: comment },
+      });
+    }
 
     logger.info(
       `Finished: Processing confirmation for case ${caseId}, action ${actionCode}`,

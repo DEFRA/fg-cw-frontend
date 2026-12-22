@@ -112,6 +112,40 @@ describe("updateStageOutcomeRoute", () => {
       });
     });
 
+    it("should show the backend's reason on the case page when it refuses the outcome", async () => {
+      updateStageOutcomeUseCase.mockResolvedValue({
+        success: false,
+        problem: "Cannot send the email",
+      });
+
+      const payload = {
+        actionCode: "approve",
+        "approve-comment": "This looks good to me",
+      };
+
+      const { statusCode, headers } = await server.inject({
+        method: "POST",
+        url: "/cases/test-case-id/stage/outcome",
+        payload,
+        auth: {
+          credentials: { token: "mock-token", user: {} },
+          strategy: "session",
+        },
+      });
+
+      expect(statusCode).toBe(302);
+      expect(headers.location).toBe("/cases/test-case-id");
+      expect(setFlashData).toHaveBeenCalledWith(expect.any(Object), {
+        formData: payload,
+        notification: {
+          variant: "error",
+          title: "The case has not been updated",
+          text: "Cannot send the email. Contact support.",
+          showTitleAsHeading: true,
+        },
+      });
+    });
+
     it("should redirect to confirmation page when action has confirm property", async () => {
       findCaseByIdUseCase.mockResolvedValue(mockCaseDataWithConfirm);
       updateStageOutcomeUseCase.mockResolvedValue({ success: true });
