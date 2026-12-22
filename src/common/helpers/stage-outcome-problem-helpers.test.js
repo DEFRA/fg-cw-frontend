@@ -19,9 +19,23 @@ describe("flashStageOutcomeProblem", () => {
       notification: {
         variant: "error",
         title: "The case has not been updated",
-        text: "Cannot send the email",
+        text: "Cannot send the email. Contact support.",
         showTitleAsHeading: true,
       },
     });
+  });
+
+  it("doesn't add a second full stop", () => {
+    flashStageOutcomeProblem(
+      {},
+      {
+        problem: "The case could not be updated.",
+        formData: {},
+      },
+    );
+
+    expect(setFlashData.mock.calls[0][1].notification.text).toBe(
+      "The case could not be updated. Contact support.",
+    );
   });
 });

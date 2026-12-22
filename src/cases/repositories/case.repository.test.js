@@ -1,3 +1,4 @@
+import Boom from "@hapi/boom";
 import { describe, expect, it, vi } from "vitest";
 import { wreck } from "../../common/wreck.js";
 import {
@@ -611,6 +612,84 @@ describe("Case Repository", () => {
           payload: { actionCode: "approve" },
         },
       );
+    });
+
+    it("reports that the outcome was not refused", async () => {
+      wreck.patch.mockResolvedValueOnce({});
+
+      expect(
+        await updateStageOutcome(authContext, {
+          caseId: "case-123",
+          actionCode: "approve",
+        }),
+      ).toEqual({ refused: false });
+    });
+
+    describe("when the backend answers 422", () => {
+      // The shape wreck rejects with for a 4xx from the backend.
+      const backendError = (statusCode, statusMessage, payload) =>
+        new Boom.Boom(`Response Error: ${statusCode} ${statusMessage}`, {
+          statusCode,
+          data: { isResponseError: true, payload },
+        });
+
+      const refuse = (payload) => {
+        wreck.patch.mockRejectedValueOnce(
+          backendError(422, "Unprocessable Entity", payload),
+        );
+
+        return updateStageOutcome(authContext, {
+          caseId: "case-123",
+          actionCode: "approve",
+        });
+      };
+
+      it("returns the message as the reason", async () => {
+        expect(
+          await refuse({
+            statusCode: 422,
+            error: "Unprocessable Entity",
+            message: "Cannot send the email",
+          }),
+        ).toEqual({ refused: true, reason: "Cannot send the email" });
+      });
+
+      it("reads the message from a JSON body wreck didn't parse", async () => {
+        expect(
+          await refuse(
+            Buffer.from(JSON.stringify({ message: "Cannot send the email" })),
+          ),
+        ).toEqual({ refused: true, reason: "Cannot send the email" });
+      });
+
+      it.each([
+        ["a body that isn't JSON", Buffer.from("<html>Bad gateway</html>")],
+        ["a body with no message", { statusCode: 422 }],
+        ["an empty message", { message: "" }],
+        ["no body", undefined],
+      ])("gives no reason for %s", async (_, payload) => {
+        expect(await refuse(payload)).toEqual({ refused: true, reason: null });
+      });
+    });
+
+    it.each([
+      [400, "Bad Request"],
+      [403, "Forbidden"],
+      [412, "Precondition Failed"],
+      [500, "Internal Server Error"],
+    ])("throws a %s", async (statusCode, statusMessage) => {
+      const error = new Boom.Boom(
+        `Response Error: ${statusCode} ${statusMessage}`,
+        { statusCode, data: { payload: { message: "Not for caseworkers" } } },
+      );
+      wreck.patch.mockRejectedValueOnce(error);
+
+      await expect(
+        updateStageOutcome(authContext, {
+          caseId: "case-123",
+          actionCode: "approve",
+        }),
+      ).rejects.toBe(error);
     });
 
     it("propagates API errors", async () => {

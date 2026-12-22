@@ -530,7 +530,7 @@ describe("confirmStageOutcomeRoute", () => {
         notification: {
           variant: "error",
           title: "The case has not been updated",
-          text: "Cannot send the email",
+          text: "Cannot send the email. Contact support.",
           showTitleAsHeading: true,
         },
       });
