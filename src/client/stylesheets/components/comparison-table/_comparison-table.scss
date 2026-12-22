@@ -1,0 +1,55 @@
+@use "govuk-frontend" as *;
+
+.app-comparison-table {
+  overflow-x: auto;
+  margin-bottom: govuk-spacing(6);
+
+  // Only for keyboard focus: clicking in the table to read it shouldn't outline
+  // it, but tabbing to it to scroll sideways should.
+  &:focus-visible {
+    @include govuk-focused-box;
+  }
+}
+
+// Collapsed borders stay where a cell started, so the sticky label column
+// would lose its borders as the answers scroll under it.
+.app-comparison-table__table {
+  margin-bottom: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+// The label column stays in view while the answers scroll sideways under it,
+// so it needs a background to hide them.
+.app-comparison-table__label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 14rem;
+  border-right: 1px solid govuk-functional-colour(border);
+  background-color: govuk-functional-colour(body-background);
+  @include govuk-font-size($size: 16);
+}
+
+.app-comparison-table__section .app-comparison-table__label {
+  padding-top: govuk-spacing(4);
+  @include govuk-font-size($size: 19);
+}
+
+.app-comparison-table__column {
+  min-width: 30rem;
+}
+
+.app-comparison-table__column,
+.app-comparison-table__value {
+  padding-left: govuk-spacing(3);
+}
+
+.app-comparison-table__column + .app-comparison-table__column,
+.app-comparison-table__value + .app-comparison-table__value {
+  border-left: 1px solid govuk-functional-colour(border);
+}
+
+.app-comparison-table__value {
+  @include govuk-font-size($size: 16);
+}

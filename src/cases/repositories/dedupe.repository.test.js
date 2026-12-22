@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { wreck } from "../../common/wreck.js";
-import { findDedupeGroup, findDedupeList } from "./dedupe.repository.js";
+import {
+  findDedupeCompare,
+  findDedupeGroup,
+  findDedupeList,
+} from "./dedupe.repository.js";
 
 vi.mock("../../common/wreck.js");
 
@@ -39,6 +43,26 @@ describe("findDedupeGroup", () => {
 
     expect(wreck.get).toHaveBeenCalledWith(
       "/case-types/example-grant/pages/application-checks/groups/900000001_A%252F1",
+      { headers: { authorization: "Bearer mock-token" } },
+    );
+    expect(result).toBe(payload);
+  });
+});
+
+describe("findDedupeCompare", () => {
+  it("gets the comparison of the group from the backend, encoding the group key", async () => {
+    const payload = { data: {} };
+    wreck.get.mockResolvedValueOnce({ payload });
+
+    const result = await findDedupeCompare(
+      { token: "mock-token" },
+      "example-grant",
+      "application-checks",
+      "900000001_A%2F1",
+    );
+
+    expect(wreck.get).toHaveBeenCalledWith(
+      "/case-types/example-grant/pages/application-checks/groups/900000001_A%252F1/compare",
       { headers: { authorization: "Bearer mock-token" } },
     );
     expect(result).toBe(payload);

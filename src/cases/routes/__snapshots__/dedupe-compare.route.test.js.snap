@@ -1,0 +1,95 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dedupeCompareRoute > renders the comparison with its caption, heading, intro and table 1`] = `
+"
+
+    
+
+
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <div class="govuk-body app-case-list-page app-dedupe-compare-page" data-testid="app-page-body">
+          
+    
+  <p class="govuk-caption-l">SBI 900000001</p>
+
+
+          
+    
+  <h1 class="govuk-heading-xl ">
+    Compare the applications for this SBI
+  </h1>
+
+
+          
+    
+  <p class="govuk-body">Example Farm Ltd: 2 applications. Scroll sideways to see them all.</p>
+
+
+          
+    
+  <div class="app-comparison-table" role="region" aria-label="Applications for SBI 900000001, one column for each case ID" tabindex="0">
+    <table class="govuk-table app-comparison-table__table">
+        <caption class="govuk-table__caption govuk-visually-hidden">
+          Applications for SBI 900000001, one column for each case ID
+        </caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <td class="govuk-table__header app-comparison-table__label"></td>
+            <th scope="col" class="govuk-table__header app-comparison-table__column">
+              Case CASE-1
+            </th>
+            <th scope="col" class="govuk-table__header app-comparison-table__column">
+              Case CASE-2
+            </th>
+        </tr>
+      </thead>
+        <tbody class="govuk-table__body">
+          <tr class="govuk-table__row app-comparison-table__section">
+            <th scope="rowgroup" class="govuk-table__header app-comparison-table__label">
+              Project location
+            </th>
+              <td class="govuk-table__cell app-comparison-table__value"></td>
+              <td class="govuk-table__cell app-comparison-table__value"></td>
+          </tr>
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header app-comparison-table__label">
+                Easting
+              </th>
+                <td class="govuk-table__cell app-comparison-table__value">100200</td>
+                <td class="govuk-table__cell app-comparison-table__value">100500</td>
+            </tr>
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header app-comparison-table__label">
+                Northing
+              </th>
+                <td class="govuk-table__cell app-comparison-table__value">300400</td>
+                <td class="govuk-table__cell app-comparison-table__value">Not asked</td>
+            </tr>
+        </tbody>
+        <tbody class="govuk-table__body">
+          <tr class="govuk-table__row app-comparison-table__section">
+            <th scope="rowgroup" class="govuk-table__header app-comparison-table__label">
+              Water source
+            </th>
+              <td class="govuk-table__cell app-comparison-table__value"></td>
+              <td class="govuk-table__cell app-comparison-table__value"></td>
+          </tr>
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header app-comparison-table__label">
+                Where the water will come from
+              </th>
+                <td class="govuk-table__cell app-comparison-table__value">Rainwater harvesting<br>Borehole</td>
+                <td class="govuk-table__cell app-comparison-table__value">Not asked</td>
+            </tr>
+        </tbody>
+    </table>
+  </div>
+
+
+      </div>
+    </div>
+  </div>
+        "
+`;
