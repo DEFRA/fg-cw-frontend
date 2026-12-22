@@ -378,6 +378,91 @@ describe("updateStageOutcomeUseCase", () => {
       });
     });
 
+    describe("when the backend refuses the outcome", () => {
+      const actionData = {
+        actionCode: "approve",
+        commentFieldName: "approve-comment",
+        comment: "Valid comment",
+      };
+
+      // The shape wreck rejects with for a 4xx from the backend.
+      const backendError = (statusCode, statusMessage, payload) =>
+        new Boom.Boom(`Response Error: ${statusCode} ${statusMessage}`, {
+          statusCode,
+          data: { isResponseError: true, payload },
+        });
+
+      it("returns the reason from a 422 as a problem", async () => {
+        updateStageOutcome.mockRejectedValue(
+          backendError(422, "Unprocessable Entity", {
+            statusCode: 422,
+            error: "Unprocessable Entity",
+            message:
+              'Cannot send "Agreement offer email": "eventData.crn" is not allowed to be empty',
+          }),
+        );
+
+        const result = await updateStageOutcomeUseCase(authContext, {
+          caseId: "case-123",
+          actionData,
+        });
+
+        expect(result).toEqual({
+          success: false,
+          problem:
+            'Cannot send "Agreement offer email": "eventData.crn" is not allowed to be empty',
+        });
+      });
+
+      it("reads the reason from a payload wreck could not parse", async () => {
+        updateStageOutcome.mockRejectedValue(
+          backendError(
+            422,
+            "Unprocessable Entity",
+            Buffer.from(JSON.stringify({ message: "Cannot send the email" })),
+          ),
+        );
+
+        const { problem } = await updateStageOutcomeUseCase(authContext, {
+          caseId: "case-123",
+          actionData,
+        });
+
+        expect(problem).toBe("Cannot send the email");
+      });
+
+      it("gives a general reason when a 422 carries none", async () => {
+        updateStageOutcome.mockRejectedValue(
+          backendError(422, "Unprocessable Entity", {}),
+        );
+
+        const { problem } = await updateStageOutcomeUseCase(authContext, {
+          caseId: "case-123",
+          actionData,
+        });
+
+        expect(problem).toBe("The case could not be updated. Try again later.");
+      });
+
+      it.each([
+        [400, "Bad Request"],
+        [403, "Forbidden"],
+        [412, "Precondition Failed"],
+      ])("still throws a %s", async (statusCode, statusMessage) => {
+        const error = backendError(statusCode, statusMessage, {
+          message: "Not for caseworkers",
+        });
+        updateStageOutcome.mockRejectedValue(error);
+
+        await expect(
+          updateStageOutcomeUseCase(authContext, {
+            caseId: "case-123",
+            actionData,
+          }),
+        ).rejects.toBe(error);
+      });
+    });
+
     it("propagates findCaseByIdUseCase errors", async () => {
       const findCaseError = new Error("Case not found");
       findCaseByIdUseCase.mockRejectedValue(findCaseError);

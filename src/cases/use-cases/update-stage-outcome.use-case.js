@@ -1,5 +1,6 @@
 import Boom from "@hapi/boom";
 import { getLabelText } from "../../common/helpers/string-helpers.js";
+import { isUnprocessable } from "../../common/helpers/validation-helpers.js";
 import { logger } from "../../common/logger.js";
 import { updateStageOutcome } from "../repositories/case.repository.js";
 import { findCaseByIdUseCase } from "./find-case-by-id.use-case.js";
@@ -25,15 +26,37 @@ export const updateStageOutcomeUseCase = async (
 
   const { actionCode, comment } = actionData;
 
-  await updateStageOutcome(authContext, {
-    caseId,
-    actionCode,
-    comment,
-  });
+  try {
+    await updateStageOutcome(authContext, {
+      caseId,
+      actionCode,
+      comment,
+    });
+  } catch (error) {
+    // A 422 carries a reason written for the caseworker, such as an email that
+    // can't be sent. Anything else still goes to the error page.
+    if (!isUnprocessable(error)) {
+      throw error;
+    }
+
+    const problem = backendMessage(error);
+    logger.warn(`Stage outcome for case ${caseId} refused: ${problem}`);
+
+    return { success: false, problem };
+  }
 
   logger.info(`Finished: Updating stage outcome for case ${caseId}`);
 
   return { success: true };
+};
+
+const backendMessage = (error) => {
+  const payload = error.data?.payload;
+  const body = Buffer.isBuffer(payload)
+    ? JSON.parse(payload.toString())
+    : payload;
+
+  return body?.message || "The case could not be updated. Try again later.";
 };
 
 export const validateStageOutcomeAction = (caseData, actionData) => {

@@ -1,5 +1,6 @@
 import { setFlashData } from "../../common/helpers/flash-helpers.js";
 import { setPendingStageOutcomeConfirmation } from "../../common/helpers/pending-stage-outcome-confirmation-helpers.js";
+import { flashStageOutcomeProblem } from "../../common/helpers/stage-outcome-problem-helpers.js";
 import { logger } from "../../common/logger.js";
 import { findCaseByIdUseCase } from "../use-cases/find-case-by-id.use-case.js";
 import {
@@ -37,13 +38,17 @@ const handleUpdateOutcome = async (
   caseId,
   payload,
 ) => {
-  const { errors } = await updateStageOutcomeUseCase(authContext, {
+  const { errors, problem } = await updateStageOutcomeUseCase(authContext, {
     caseId,
     actionData: extractActionData(payload),
   });
 
   if (errors) {
     setFlashData(request, { errors, formData: payload });
+  }
+
+  if (problem) {
+    flashStageOutcomeProblem(request, { problem, formData: payload });
   }
 
   logger.info(`Finished: Updating stage outcome for case ${caseId}`);
