@@ -63,6 +63,7 @@ describe("updateStageOutcomeUseCase", () => {
       data: mockCaseData,
       header: { navItems: [] },
     });
+    updateStageOutcome.mockResolvedValue({ refused: false });
   });
 
   describe("successful stage outcome update", () => {
@@ -375,6 +376,44 @@ describe("updateStageOutcomeUseCase", () => {
         caseId: "case-repo-error",
         actionCode: "approve",
         comment: "Valid comment",
+      });
+    });
+
+    describe("when the backend refuses the outcome", () => {
+      const actionData = {
+        actionCode: "approve",
+        commentFieldName: "approve-comment",
+        comment: "Valid comment",
+      };
+
+      it("returns the backend's reason as a problem", async () => {
+        updateStageOutcome.mockResolvedValue({
+          refused: true,
+          reason:
+            'Cannot send "Agreement offer email": "eventData.crn" is not allowed to be empty',
+        });
+
+        const result = await updateStageOutcomeUseCase(authContext, {
+          caseId: "case-123",
+          actionData,
+        });
+
+        expect(result).toEqual({
+          success: false,
+          problem:
+            'Cannot send "Agreement offer email": "eventData.crn" is not allowed to be empty',
+        });
+      });
+
+      it("gives a general reason when the backend sends none", async () => {
+        updateStageOutcome.mockResolvedValue({ refused: true, reason: null });
+
+        const { problem } = await updateStageOutcomeUseCase(authContext, {
+          caseId: "case-123",
+          actionData,
+        });
+
+        expect(problem).toBe("The case could not be updated.");
       });
     });
 

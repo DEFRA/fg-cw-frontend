@@ -4,6 +4,8 @@ import { logger } from "../../common/logger.js";
 import { updateStageOutcome } from "../repositories/case.repository.js";
 import { findCaseByIdUseCase } from "./find-case-by-id.use-case.js";
 
+const REFUSED_WITHOUT_REASON = "The case could not be updated.";
+
 export const updateStageOutcomeUseCase = async (
   authContext,
   { caseId, actionData },
@@ -25,11 +27,18 @@ export const updateStageOutcomeUseCase = async (
 
   const { actionCode, comment } = actionData;
 
-  await updateStageOutcome(authContext, {
+  const { refused, reason } = await updateStageOutcome(authContext, {
     caseId,
     actionCode,
     comment,
   });
+
+  if (refused) {
+    const problem = reason ?? REFUSED_WITHOUT_REASON;
+    logger.warn(`Stage outcome for case ${caseId} refused: ${problem}`);
+
+    return { success: false, problem };
+  }
 
   logger.info(`Finished: Updating stage outcome for case ${caseId}`);
 

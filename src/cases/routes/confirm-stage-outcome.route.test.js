@@ -504,6 +504,42 @@ describe("confirmStageOutcomeRoute", () => {
       expect(clearPendingStageOutcomeConfirmation).not.toHaveBeenCalled();
     });
 
+    it("should show the backend's reason on the case page when it refuses the outcome", async () => {
+      updateStageOutcomeUseCase.mockResolvedValue({
+        success: false,
+        problem: "Cannot send the email",
+      });
+
+      const { statusCode, headers } = await server.inject({
+        method: "POST",
+        url: "/cases/case-123/stage/outcome/confirm",
+        payload: { confirmation: "yes", actionCode: "REJECT_APPLICATION" },
+        auth: {
+          credentials: { token: "mock-token", user: {} },
+          strategy: "session",
+        },
+      });
+
+      expect(statusCode).toBe(302);
+      expect(headers.location).toBe("/cases/case-123");
+      expect(setFlashData).toHaveBeenCalledWith(expect.any(Object), {
+        formData: {
+          actionCode: "REJECT_APPLICATION",
+          "REJECT_APPLICATION-comment": "Stored comment",
+        },
+        notification: {
+          variant: "error",
+          title: "The case has not been updated",
+          text: "Cannot send the email. Contact support.",
+          showTitleAsHeading: true,
+        },
+      });
+      expect(clearPendingStageOutcomeConfirmation).toHaveBeenCalledWith(
+        expect.any(Object),
+        { caseId: "case-123", actionCode: "REJECT_APPLICATION" },
+      );
+    });
+
     it("should send an empty comment when the pending confirmation has no comment", async () => {
       getPendingStageOutcomeConfirmation.mockReturnValue({
         caseId: "case-123",
