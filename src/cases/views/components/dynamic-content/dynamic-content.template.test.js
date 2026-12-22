@@ -1425,12 +1425,23 @@ describe("dynamic-content template", () => {
         "Project location",
         "Items and estimated cost",
       ]);
+    });
+
+    test("hides the empty cells beside a section title from screen readers", () => {
+      const $ = load(render("dynamic-content", comparisonTable()));
+
       expect(texts($, ".app-comparison-table__section td")).toEqual([
         "",
         "",
         "",
         "",
       ]);
+      expect(
+        $(".app-comparison-table__section td:not([aria-hidden=true])"),
+      ).toHaveLength(0);
+      expect(
+        $("tr:not(.app-comparison-table__section) td[aria-hidden]"),
+      ).toHaveLength(0);
     });
 
     test("renders each row label as a header for its row", () => {

@@ -44,7 +44,10 @@
               {{ section.title }}
             </th>
             {% for column in columns %}
-              <td class="govuk-table__cell app-comparison-table__value"></td>
+              <td
+                class="govuk-table__cell app-comparison-table__value"
+                aria-hidden="true"
+              ></td>
             {% endfor %}
           </tr>
           {% for row in section.rows %}

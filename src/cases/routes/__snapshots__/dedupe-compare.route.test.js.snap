@@ -50,8 +50,8 @@ exports[`dedupeCompareRoute > renders the comparison with its caption, heading, 
             <th scope="rowgroup" class="govuk-table__header app-comparison-table__label">
               Project location
             </th>
-              <td class="govuk-table__cell app-comparison-table__value"></td>
-              <td class="govuk-table__cell app-comparison-table__value"></td>
+              <td class="govuk-table__cell app-comparison-table__value" aria-hidden="true"></td>
+              <td class="govuk-table__cell app-comparison-table__value" aria-hidden="true"></td>
           </tr>
             <tr class="govuk-table__row">
               <th scope="row" class="govuk-table__header app-comparison-table__label">
@@ -73,8 +73,8 @@ exports[`dedupeCompareRoute > renders the comparison with its caption, heading, 
             <th scope="rowgroup" class="govuk-table__header app-comparison-table__label">
               Water source
             </th>
-              <td class="govuk-table__cell app-comparison-table__value"></td>
-              <td class="govuk-table__cell app-comparison-table__value"></td>
+              <td class="govuk-table__cell app-comparison-table__value" aria-hidden="true"></td>
+              <td class="govuk-table__cell app-comparison-table__value" aria-hidden="true"></td>
           </tr>
             <tr class="govuk-table__row">
               <th scope="row" class="govuk-table__header app-comparison-table__label">

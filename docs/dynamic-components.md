@@ -1237,6 +1237,7 @@ When `$.tags` is `["organic", "upland", "woodland"]`, this creates 3 paragraph c
 - The table scrolls sideways when its columns don't fit, with the label column kept in view
 - The label column is 17.5rem wide and each column 40rem, with a divider between columns
 - A cell with no lines shows `emptyValue` in the secondary text colour
+- The empty cells beside a section title carry on the column dividers and are hidden from screen readers
 - The region takes keyboard focus (`tabindex="0"`) so keyboard users can scroll it; the focus box shows only for keyboard focus
 - All text is escaped
 - The backend resolves `columns` and `values` from the workflow config (`columnsRef`, `columnHeading`, and each row's `text` and `format`); see the backend's `docs/WORKFLOW_COMPONENTS.md`

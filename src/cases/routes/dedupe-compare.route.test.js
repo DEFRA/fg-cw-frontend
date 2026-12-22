@@ -113,7 +113,7 @@ describe("dedupeCompareRoute", () => {
     const $ = load(result);
     expect($("#main-content").html()).toMatchSnapshot();
     expect($("title").text()).toContain(
-      "Compare the applications for this SBI \u2013 Application checks",
+      "Compare the applications for this SBI \u2013 900000001 \u2013 Application checks",
     );
     expect($(".govuk-caption-l").text().trim()).toBe("SBI 900000001");
     expect($("h1").text().trim()).toBe("Compare the applications for this SBI");
