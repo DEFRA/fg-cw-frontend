@@ -1,3 +1,5 @@
+import Boom from "@hapi/boom";
+import { statusCodes } from "../../common/status-codes.js";
 import { wreck } from "../../common/wreck.js";
 
 export const findDedupeList = async (authContext, caseType, pageId) => {
@@ -61,4 +63,32 @@ export const findDedupeCompare = async (
   );
 
   return payload;
+};
+
+// The file is passed on as it arrives, so unlike wreck.get this has to check the
+// status itself. An error's body is read to free the connection.
+export const downloadDedupeCompareCsv = async (
+  authContext,
+  caseType,
+  pageId,
+  groupKey,
+) => {
+  const path = `${createGroupPath(caseType, pageId, groupKey)}/compare.csv`;
+
+  const res = await wreck.request("GET", path, {
+    headers: {
+      authorization: `Bearer ${authContext.token}`,
+    },
+  });
+
+  if (res.statusCode >= statusCodes.BAD_REQUEST) {
+    await wreck.read(res);
+    throw new Boom.Boom(res.statusMessage, { statusCode: res.statusCode });
+  }
+
+  return {
+    stream: res,
+    contentType: res.headers["content-type"],
+    contentDisposition: res.headers["content-disposition"],
+  };
 };

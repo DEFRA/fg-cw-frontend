@@ -2,7 +2,8 @@
   {%- set urlParams = params.params or params %}
   {%- set href = urlParams.href or '#' %}
   {%- set text = urlParams.text or '' %}
-  {%- set target = urlParams.target or '_self' %}
+  {%- set isDownload = urlParams.download or false %}
+  {%- set target = urlParams.target or ('' if isDownload else '_self') %}
   {%- set classes = urlParams.classes or '' %}
 
   {%- if urlParams.rel is defined %}
@@ -17,6 +18,7 @@
     {% if target %}target="{{ target }}"{% endif %}
     {% if rel %}rel="{{ rel }}"{% endif %}
     {% if classes %}class="{{ classes }}"{% endif %}
+    {% if isDownload %}download{% endif %}
   >
     {{ text | escape }}
   </a>

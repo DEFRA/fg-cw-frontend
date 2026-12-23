@@ -332,6 +332,62 @@ describe("dynamic-content template", () => {
     expect(result).toContain('rel="noreferrer"');
   });
 
+  test("renders url component with download attribute", () => {
+    const params = [
+      {
+        component: "url",
+        href: "/compare.csv",
+        text: "Download as a CSV",
+        download: true,
+        classes: "govuk-link",
+      },
+    ];
+
+    const result = render("dynamic-content", params);
+
+    const link = load(result)("a");
+    expect(link.attr()).toEqual({
+      href: "/compare.csv",
+      class: "govuk-link",
+      download: "",
+    });
+    expect(link.text().trim()).toBe("Download as a CSV");
+  });
+
+  test("keeps the target and rel a download link sets itself", () => {
+    const result = render("dynamic-content", [
+      {
+        component: "url",
+        href: "/compare.csv",
+        text: "Download",
+        download: true,
+        target: "_blank",
+      },
+    ]);
+
+    expect(load(result)("a").attr()).toEqual({
+      href: "/compare.csv",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      download: "",
+    });
+  });
+
+  test("renders url component without download attribute by default", () => {
+    const params = [
+      {
+        component: "url",
+        href: "https://example.com",
+        text: "Example Link",
+      },
+    ];
+
+    const result = render("dynamic-content", params);
+
+    expect(result).not.toContain("download");
+    expect(result).toContain('target="_self"');
+  });
+
   test("renders summary-list component with simple string label and text", () => {
     const params = [
       {
