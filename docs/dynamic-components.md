@@ -240,6 +240,7 @@ For 'NONE' theme, renders plain text without tag wrapper.
 - `target` (optional): Defaults to `"_self"` (same tab/window). Set to `"_blank"` for a new tab/window.
 - `rel` (optional): Defaults to `"noopener noreferrer"` when `target` is `"_blank"`. Provide your own value (or `""`) to override/omit it; otherwise omitted.
 - `classes` (optional): Additional CSS classes. No default classes are added—include `govuk-link` yourself if you want the GOV.UK link style.
+- `download` (optional): When `true`, adds the HTML `download` attribute, so the browser downloads the linked file instead of opening it. `target` then has no default. If the link's response is an error, the browser shows a failed download rather than the error page. Leave `download` out when the response sends `Content-Disposition: attachment`, which downloads the file by itself.
 
 **Examples**:
 
@@ -267,6 +268,20 @@ Output: `<a href="https://example.com/document.pdf" target="_self">View detailed
 ```
 
 Output: `<a href="https://example.com/document.pdf" target="_blank" rel="noopener noreferrer">View detailed check data (PDF)</a>`
+
+- Download a file:
+
+```
+{
+  "component": "url",
+  "href": "/public/guidance.pdf",
+  "text": "Download the guidance (PDF)",
+  "download": true,
+  "classes": "govuk-link"
+}
+```
+
+Output: `<a href="/public/guidance.pdf" class="govuk-link" download>Download the guidance (PDF)</a>`
 
 ---
 

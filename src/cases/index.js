@@ -12,6 +12,7 @@ import {
 import { dedupeCompareRoute } from "./routes/dedupe-compare.route.js";
 import { dedupeGroupRoute } from "./routes/dedupe-group.route.js";
 import { dedupeListRoute } from "./routes/dedupe-list.route.js";
+import { downloadDedupeCompareRoute } from "./routes/download-dedupe-compare.route.js";
 import { getSecretWorkflowRoute } from "./routes/get-secret-workflow.route.js";
 import { getSecretRoute } from "./routes/get-secret.route.js";
 import { listCasesByTypeRoute } from "./routes/list-cases-by-type.route.js";
@@ -38,6 +39,7 @@ export const cases = {
         dedupeListRoute,
         dedupeGroupRoute,
         dedupeCompareRoute,
+        downloadDedupeCompareRoute,
         listCasesRoute,
         reportRoute,
         pageActionRoute,
