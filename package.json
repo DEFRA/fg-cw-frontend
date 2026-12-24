@@ -57,7 +57,7 @@
     ]
   },
   "dependencies": {
-    "@babel/runtime": "^8.1.4",
+    "@babel/runtime": "^8.1.7",
     "@defra/hapi-auth-oidc": "0.6.1",
     "@defra/hapi-tracing": "^1.30.2",
     "@elastic/ecs-pino-format": "^1.5.0",
@@ -96,9 +96,9 @@
     }
   },
   "devDependencies": {
-    "@babel/cli": "^8.1.4",
-    "@babel/core": "^8.1.4",
-    "@babel/preset-env": "^8.1.4",
+    "@babel/cli": "^8.1.7",
+    "@babel/core": "^8.1.7",
+    "@babel/preset-env": "^8.1.5",
     "@vitest/coverage-v8": "^5.0.3",
     "autoprefixer": "^10.7.1",
     "babel-loader": "^10.1.1",
@@ -137,6 +137,6 @@
     "vitest": "5.1.0",
     "webpack": "^5.113.0",
     "webpack-assets-manifest": "^6.5.6",
-    "webpack-cli": "^7.3.1"
+    "webpack-cli": "^7.3.3"
   }
 }
